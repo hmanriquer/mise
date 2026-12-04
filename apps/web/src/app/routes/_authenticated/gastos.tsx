@@ -1,7 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { CLIENT_ONLY_ROUTE, ComingSoonSection, SHARED_COPY } from "@/features/shared"
+import { ExpensesSection, expensesSearchSchema } from "@/features/expenses"
+import { CLIENT_ONLY_ROUTE } from "@/features/shared"
 
 export const Route = createFileRoute("/_authenticated/gastos")({
   ...CLIENT_ONLY_ROUTE,
-  component: () => <ComingSoonSection title={SHARED_COPY.nav.expenses} />,
+  validateSearch: expensesSearchSchema,
+  component: ExpensesPage,
 })
+
+function ExpensesPage() {
+  const navigate = Route.useNavigate()
+  return (
+    <ExpensesSection search={Route.useSearch()} onSearchChange={(search) => navigate({ search })} />
+  )
+}
