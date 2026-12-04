@@ -6,7 +6,6 @@ import {
   enumValues,
   type VariantEdit,
 } from "@workspace/contracts"
-import type { AuditEntry } from "../../shared"
 import { VARIANT_ENTITY_TYPE } from "../constants/catalog-edit"
 import type {
   CurrentPrice,
@@ -14,13 +13,15 @@ import type {
   PriceUpsert,
   VariantCost,
   VariantEditPlan,
+  VersionedEdit,
 } from "../types/variant-edit"
+import { costAudit, isSameCost } from "./cost-audit"
 
 const CHANNELS = enumValues(CHANNEL)
 
 export function findStaleVariantIds(
   current: readonly CurrentVariant[],
-  edits: readonly VariantEdit[],
+  edits: readonly VersionedEdit[],
 ): string[] {
   const versions = new Map(current.map((variant) => [variant.id, variant.version]))
   return edits
@@ -71,26 +72,6 @@ function priceAudit(variantId: string, old: CurrentPrice | undefined, next: Curr
 
 function isSamePrice(old: CurrentPrice | undefined, next: CurrentPrice): boolean {
   return old?.priceCents === next.priceCents && old.isPlaceholder === next.isPlaceholder
-}
-
-function costAudit(variant: CurrentVariant, next: VariantCost): AuditEntry {
-  return {
-    action: AUDIT_ACTION.catalogCostChanged,
-    entityType: VARIANT_ENTITY_TYPE,
-    entityId: variant.id,
-    details: {
-      oldCostCents: variant.estimatedCostCents,
-      newCostCents: next.estimatedCostCents,
-      oldCostSource: variant.costSource,
-      newCostSource: next.costSource,
-    },
-  }
-}
-
-function isSameCost(variant: CurrentVariant, next: VariantCost): boolean {
-  return (
-    variant.estimatedCostCents === next.estimatedCostCents && variant.costSource === next.costSource
-  )
 }
 
 // A cost the owner types is manual; NULL means unknown again, so it has no source.

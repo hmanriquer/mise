@@ -23,6 +23,11 @@ export const updateVariantCostRequestSchema = z.object({
   costCents: centsSchema.nullable(),
 })
 
+// One entry per variant: a repeated id would make the save ambiguous.
+export function hasUniqueVariantIds(items: readonly { variantId: string }[]): boolean {
+  return new Set(items.map((item) => item.variantId)).size === items.length
+}
+
 export const variantEditSchema = z
   .object({
     variantId: catalogIdSchema,
@@ -38,7 +43,7 @@ export const bulkVariantEditRequestSchema = z.object({
     .array(variantEditSchema)
     .min(1)
     .max(CATALOG_BULK_EDIT_MAX_VARIANTS)
-    .refine((edits) => new Set(edits.map((edit) => edit.variantId)).size === edits.length),
+    .refine(hasUniqueVariantIds),
 })
 
 export const bulkVariantEditResponseSchema = z.object({
