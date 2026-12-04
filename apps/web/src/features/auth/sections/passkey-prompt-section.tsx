@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { toast } from "sonner"
-import { describeDevice, useDeviceIdentity } from "@/features/shared"
+import { DEVICE_PHASE, describeDevice, useDeviceIdentity } from "@/features/shared"
 import { RegisterPasskeyDialog } from "../components/register-passkey-dialog"
 import { AUTH_COPY } from "../constants/copy"
 import { useAuthDependencies } from "../providers/auth-provider"
@@ -29,6 +29,11 @@ export function PasskeyPromptSection() {
   const dismiss = () => {
     memory.dismissPasskeyPrompt()
     setOpen(false)
+  }
+
+  // The device label dialog goes first; the passkey is then named after the stored device.
+  if (identity.phase !== DEVICE_PHASE.registered) {
+    return null
   }
 
   return (

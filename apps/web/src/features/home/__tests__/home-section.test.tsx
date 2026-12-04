@@ -62,7 +62,7 @@ describe("HomeSection", () => {
   it("shows the offline chip, the alert, queued folios and totals that include them", async () => {
     const stores = createDeviceStatusStores()
     stores.printer.getState().becameReady()
-    stores.sync.getState().queueChanged(QUEUED_SALES)
+    stores.sync.getState().queueChanged({ queuedCount: QUEUED_SALES, attention: [] })
     renderApp({
       initialPath: ROUTES.home,
       memory: deviceWithPasskey(),

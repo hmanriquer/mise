@@ -113,6 +113,13 @@ describe("passkey prompt", () => {
     expect(memory.hasLocalPasskey()).toBe(false)
   })
 
+  it("waits until the device has its label, so the passkey is named after it", async () => {
+    renderApp({ initialPath: ROUTES.home, stores: createDeviceStatusStores() })
+
+    expect(await findGreeting()).toBeVisible()
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+  })
+
   it("is not shown on a device that already has a passkey", async () => {
     renderApp({ initialPath: ROUTES.home, memory: memoryOfSignedInDevice() })
 

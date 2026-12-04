@@ -49,12 +49,26 @@ describe("createApiHomeDataSource", () => {
     const summary = await createApiHomeDataSource({
       api,
       clock: fixedClock(lateFriday),
+      localTickets: { listToday: async () => [] },
     }).fetchDaySummary()
 
     expect(summary).toEqual(SYNCED_DAY)
     const url = new URL(fetch.mock.calls[0]?.[0].url ?? "")
     expect(url.searchParams.get("period")).toBe("day")
     expect(url.searchParams.get("date")).toBe("2026-11-20")
+  })
+
+  it("lists this device's tickets from the local ticket reader", async () => {
+    const tickets = queuedEveningTickets()
+    const api = createApiClient({ onSessionExpired: vi.fn() })
+
+    const listed = await createApiHomeDataSource({
+      api,
+      clock: fixedClock(Date.now()),
+      localTickets: { listToday: async () => tickets },
+    }).listLocalTickets()
+
+    expect(listed).toEqual(tickets)
   })
 })
 

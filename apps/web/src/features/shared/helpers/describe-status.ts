@@ -1,19 +1,50 @@
+import { SYNC_RESULT } from "@workspace/contracts"
 import { SHARED_COPY } from "../constants/copy"
+import {
+  SYNC_COPY,
+  SYNC_DETAILS_COPY,
+  SYNC_EVENT_LABELS,
+  SYNC_REJECTION_COPY,
+} from "../constants/sync-copy"
 import { PRINTER_PHASE, type PrinterStatus } from "../types/printer-status"
-import { SYNC_PHASE, type SyncStatus } from "../types/sync-status"
+import { SYNC_DISPLAY, type SyncAttentionItem, type SyncStatus } from "../types/sync-status"
+import { toSyncDisplay } from "./sync-status-transitions"
 
 const EMPTY_QUEUE = 0
 
+const FIXED_SYNC_LABELS = {
+  [SYNC_DISPLAY.synced]: SYNC_COPY.synced,
+  [SYNC_DISPLAY.attention]: SYNC_COPY.attention,
+  [SYNC_DISPLAY.deviceRevoked]: SYNC_COPY.deviceRevoked,
+} as const
+
 export function describeSyncStatus(status: SyncStatus): string {
-  if (status.phase === SYNC_PHASE.synced) {
-    return SHARED_COPY.sync.synced
+  const display = toSyncDisplay(status)
+  if (display === SYNC_DISPLAY.offline) {
+    return status.queuedCount === EMPTY_QUEUE
+      ? SYNC_COPY.offline
+      : SYNC_COPY.offlineQueued(status.queuedCount)
   }
-  if (status.phase === SYNC_PHASE.pending) {
-    return SHARED_COPY.sync.pending(status.queuedCount)
+  if (display === SYNC_DISPLAY.pending) {
+    return SYNC_COPY.pending(status.queuedCount)
   }
-  return status.queuedCount === EMPTY_QUEUE
-    ? SHARED_COPY.sync.offline
-    : SHARED_COPY.sync.offlineQueued(status.queuedCount)
+  return FIXED_SYNC_LABELS[display]
+}
+
+export function describeSyncDetails(status: SyncStatus): string {
+  return SYNC_DETAILS_COPY[toSyncDisplay(status)]
+}
+
+// "A-045" for an order, otherwise its kind ("Gasto").
+export function describeAttentionSubject(item: SyncAttentionItem): string {
+  return item.folio ?? SYNC_EVENT_LABELS[item.eventType]
+}
+
+export function describeAttentionReason(item: SyncAttentionItem): string {
+  if (item.reason !== null) {
+    return SYNC_REJECTION_COPY[item.reason]
+  }
+  return item.result === SYNC_RESULT.conflict ? SYNC_COPY.conflict : SYNC_COPY.rejectedWithoutReason
 }
 
 export function describePrinterStatus(status: PrinterStatus): string {

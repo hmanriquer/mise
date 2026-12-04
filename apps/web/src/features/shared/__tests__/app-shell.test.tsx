@@ -54,7 +54,9 @@ function renderShell(
 
 describe("AppShell on PC", () => {
   it("shows the sidebar navigation, date, status chips, account and device line", async () => {
-    renderShell(SHELL_LAYOUT.pc)
+    const stores = createDeviceStatusStores()
+    stores.device.getState().registered("A", "Mostrador")
+    renderShell(SHELL_LAYOUT.pc, { stores })
 
     const navigation = await screen.findByRole("navigation", { name: SHARED_COPY.nav.label })
     for (const item of NAV_ITEMS) {
@@ -68,7 +70,7 @@ describe("AppShell on PC", () => {
     expect(screen.getByText(SHARED_COPY.sync.synced)).toBeVisible()
     expect(screen.getByText(SHARED_COPY.printer.unavailable)).toBeVisible()
     expect(screen.getByText(ACCOUNT_SLOT)).toBeVisible()
-    expect(screen.getByText(SHARED_COPY.device.unregistered)).toBeVisible()
+    expect(screen.getByText("Dispositivo A · Mostrador")).toBeVisible()
   })
 
   it("navigates between sections", async () => {
@@ -87,7 +89,7 @@ describe("AppShell on PC", () => {
 
   it("shows the queued sales in the chip when offline", async () => {
     const stores = createDeviceStatusStores()
-    stores.sync.getState().queueChanged(3)
+    stores.sync.getState().queueChanged({ queuedCount: 3, attention: [] })
     renderShell(SHELL_LAYOUT.pc, { online: false, stores })
 
     expect(await screen.findByText(SHARED_COPY.sync.offlineQueued(3))).toBeVisible()
