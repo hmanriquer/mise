@@ -3,6 +3,7 @@ import { ClientOnly } from "@tanstack/react-router"
 import { type ReactNode, useState } from "react"
 import { AuthProvider } from "@/features/auth"
 import { HomeDataSourceProvider } from "@/features/home"
+import { PrintingProvider } from "@/features/printing"
 import { ApiClientProvider, DeviceStatusProvider, ShellLayoutProvider } from "@/features/shared"
 import { createAppDependencies } from "./create-app-dependencies"
 
@@ -15,9 +16,11 @@ function BrowserProviders({ children }: { children: ReactNode }) {
         <ApiClientProvider value={dependencies.apiClient}>
           <DeviceStatusProvider stores={dependencies.deviceStatus} network={dependencies.network}>
             <ShellLayoutProvider value={dependencies.shellLayout}>
-              <HomeDataSourceProvider value={dependencies.homeData}>
-                {children}
-              </HomeDataSourceProvider>
+              <PrintingProvider value={dependencies.printing}>
+                <HomeDataSourceProvider value={dependencies.homeData}>
+                  {children}
+                </HomeDataSourceProvider>
+              </PrintingProvider>
             </ShellLayoutProvider>
           </DeviceStatusProvider>
         </ApiClientProvider>

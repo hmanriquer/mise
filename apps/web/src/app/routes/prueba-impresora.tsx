@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { BrowserPrintingSpikeSection } from "@/features/printing"
+import { PrintingSpikePage } from "@/features/printing"
 import { CLIENT_ONLY_ROUTE } from "@/features/shared"
 
-// Throwaway page for the #4 printing spike; #12 deletes it or turns it into printer setup.
+// Hardware page for the #4 printing spike; the Ajustes → Impresora screen (#12) replaces it
+// once its mock is approved.
 export const Route = createFileRoute("/prueba-impresora")({
   ...CLIENT_ONLY_ROUTE,
-  component: BrowserPrintingSpikeSection,
+  component: PrintingSpikePage,
 })

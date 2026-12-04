@@ -10,6 +10,8 @@ export interface PrinterStatusState {
   status: PrinterStatus
   becameReady: () => void
   becameUnavailable: () => void
+  // The printer transport owns its state machine; the store mirrors it for the chips.
+  statusChanged: (status: PrinterStatus) => void
 }
 
 export function createPrinterStatusStore(initial: PrinterStatus = INITIAL_PRINTER_STATUS) {
@@ -17,6 +19,7 @@ export function createPrinterStatusStore(initial: PrinterStatus = INITIAL_PRINTE
     status: initial,
     becameReady: () => set({ status: printerBecameReady() }),
     becameUnavailable: () => set({ status: printerBecameUnavailable() }),
+    statusChanged: (status) => set({ status }),
   }))
 }
 

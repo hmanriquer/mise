@@ -38,6 +38,8 @@ export const SHARED_COPY = {
   printer: {
     ready: "Impresora lista",
     unavailable: "Sin impresora",
+    needsReconnect: "Reconectar impresora",
+    printDialogShown: "Impresión con diálogo",
   },
   device: {
     unregistered: "Dispositivo sin registrar",

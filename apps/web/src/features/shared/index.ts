@@ -10,6 +10,12 @@ export { createApiClient } from "./helpers/create-api-client"
 export { detectShellLayout } from "./helpers/detect-shell-layout"
 export { describeDevice } from "./helpers/device-identity"
 export { formatClockTime, formatFullDate } from "./helpers/format-business-time"
+export {
+  printerBecameReady,
+  printerBecameUnavailable,
+  printerNeedsReconnect,
+  printerShowedDialog,
+} from "./helpers/printer-status-transitions"
 export { queuedCountOf } from "./helpers/sync-status-transitions"
 export { ApiClientProvider, useApiClient } from "./providers/api-client-provider"
 export { ClockProvider, systemClock, useClock } from "./providers/clock-provider"
@@ -28,6 +34,6 @@ export { ComingSoonSection } from "./sections/coming-soon-section"
 export type { Clock } from "./types/clock"
 export { DEVICE_PHASE, type DeviceIdentity } from "./types/device-identity"
 export type { NetworkStatusSource } from "./types/network-status"
-export { PRINTER_PHASE, type PrinterStatus } from "./types/printer-status"
+export { PRINTER_PHASE, type PrinterPhase, type PrinterStatus } from "./types/printer-status"
 export { SHELL_LAYOUT, type ShellLayout } from "./types/shell-layout"
 export { SYNC_PHASE, type SyncStatus } from "./types/sync-status"
