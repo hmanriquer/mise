@@ -1,4 +1,12 @@
-export type Screen = "login" | "inicio" | "tablero" | "vender"
+export type Screen =
+  | "login"
+  | "inicio"
+  | "tablero"
+  | "vender"
+  | "pedidos"
+  | "gastos"
+  | "catalogo"
+  | "ajustes"
 
 export type MockRoute = {
   screen: Screen
@@ -8,6 +16,8 @@ export type MockRoute = {
   cobro: boolean
   password: boolean
   didi: boolean
+  /** Raw query params, read by the v2 screens (pedido, anular, nuevo, sugerir, seccion…). */
+  params: URLSearchParams
 }
 
 export function parseRoute(path = window.location.pathname, search = window.location.search): MockRoute {
@@ -19,13 +29,17 @@ export function parseRoute(path = window.location.pathname, search = window.loca
   const password = params.get("password") === "1"
   const didi = params.get("didi") === "1"
 
-  let screen: Screen = "inicio"
+  let screen: Screen
   if (path === "/login" || path === "/entrar") screen = "login"
   else if (path === "/tablero") screen = "tablero"
   else if (path === "/vender") screen = "vender"
+  else if (path === "/pedidos") screen = "pedidos"
+  else if (path === "/gastos") screen = "gastos"
+  else if (path === "/catalogo") screen = "catalogo"
+  else if (path === "/ajustes") screen = "ajustes"
   else screen = "inicio"
 
-  return { screen, shell, offline, picker, cobro, password, didi }
+  return { screen, shell, offline, picker, cobro, password, didi, params }
 }
 
 export function hrefFor(path: string, extras: Record<string, string | undefined> = {}) {
