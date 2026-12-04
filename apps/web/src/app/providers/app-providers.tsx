@@ -3,7 +3,9 @@ import { ClientOnly } from "@tanstack/react-router"
 import { type ReactNode, useState } from "react"
 import { AuthProvider } from "@/features/auth"
 import { CatalogProvider } from "@/features/catalog"
+import { ExportsProvider } from "@/features/exports"
 import { HomeDataSourceProvider } from "@/features/home"
+import { OrdersProvider } from "@/features/orders"
 import { PrintingProvider } from "@/features/printing"
 import { CartProvider } from "@/features/selling"
 import { ApiClientProvider, DeviceStatusProvider, ShellLayoutProvider } from "@/features/shared"
@@ -26,7 +28,11 @@ function BrowserProviders({ children }: { children: ReactNode }) {
                 <ShellLayoutProvider value={dependencies.shellLayout}>
                   <PrintingProvider value={dependencies.printing}>
                     <HomeDataSourceProvider value={dependencies.homeData}>
-                      <CartProvider value={dependencies.cart}>{children}</CartProvider>
+                      <CartProvider value={dependencies.cart}>
+                        <OrdersProvider value={dependencies.orders}>
+                          <ExportsProvider value={dependencies.exports}>{children}</ExportsProvider>
+                        </OrdersProvider>
+                      </CartProvider>
                     </HomeDataSourceProvider>
                   </PrintingProvider>
                 </ShellLayoutProvider>

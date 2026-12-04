@@ -7,12 +7,14 @@ import {
   createApiCatalogGateway,
 } from "@/features/catalog"
 import { HOME_QUERY_KEYS } from "@/features/home"
+import { ORDERS_QUERY_KEYS } from "@/features/orders"
 import { type PrinterConfigStore, printerConfigSchema } from "@/features/printing"
 import { type DeviceStatusStores, type NetworkStatusSource, systemClock } from "@/features/shared"
 import {
   createBrowserFocusSource,
   createDexieRecordStore,
   createSyncDependencies,
+  type LocalOrderStore,
   type LocalTicketSource,
   MISE_DATABASE_NAME,
   SINGLE_RECORD_KEY,
@@ -31,6 +33,7 @@ export interface OfflineDependencies {
   sync: SyncDependencies
   catalog: CatalogDependencies
   localTickets: LocalTicketSource
+  localOrders: LocalOrderStore
   printerConfig: PrinterConfigStore
 }
 
@@ -43,7 +46,7 @@ export function createOfflineDependencies({
   stores,
   network,
 }: OfflineWiring): OfflineDependencies {
-  const { sync, localTickets, database } = createSyncDependencies({
+  const { sync, localTickets, localOrders, database } = createSyncDependencies({
     dexie: new Dexie(MISE_DATABASE_NAME),
     api,
     stores,
@@ -51,10 +54,11 @@ export function createOfflineDependencies({
     focus: createBrowserFocusSource(target),
     clock: systemClock,
     random: Math.random,
-    // Inicio's totals add queued sales on top of the server's summary, so both refresh.
+    // Inicio's totals and Pedidos' list add queued sales on top of the server's, so all refresh.
     onLocalDataChanged: () => {
       void queryClient.invalidateQueries({ queryKey: HOME_QUERY_KEYS.localTickets })
       void queryClient.invalidateQueries({ queryKey: HOME_QUERY_KEYS.daySummary })
+      void queryClient.invalidateQueries({ queryKey: ORDERS_QUERY_KEYS.all })
     },
   })
   const catalog: CatalogDependencies = {
@@ -75,5 +79,5 @@ export function createOfflineDependencies({
     load: () => printerRecord.read(),
     save: (config) => printerRecord.save(config),
   }
-  return { sync, catalog, localTickets, printerConfig }
+  return { sync, catalog, localTickets, localOrders, printerConfig }
 }
