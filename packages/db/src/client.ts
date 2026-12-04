@@ -11,11 +11,14 @@ export type Database = ReturnType<typeof createDatabase>
 export {
   and,
   asc,
+  between,
   count,
   eq,
   getTableName,
+  inArray,
   isNull,
   type SQL,
   type SQLWrapper,
   sql,
 } from "drizzle-orm"
+export type { SQLiteColumn } from "drizzle-orm/sqlite-core"
