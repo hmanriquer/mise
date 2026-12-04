@@ -66,6 +66,31 @@ describe("GET /api/v1/orders", () => {
     expect(response.totalItems).toBe(expected.length)
   })
 
+  it("totals the range with voided orders apart, whatever the status filter or page", async () => {
+    const { client, deviceId } = await startSyncSession()
+    const { cash17, terminal18, didi18, voided18 } = await syncOrderHistory(client, deviceId)
+    const live = [cash17, terminal18, didi18]
+    const expected = {
+      orderCount: live.length,
+      salesCents: live.reduce((sum, order) => sum + order.totalCents, 0),
+      voidedCount: 1,
+      voidedCents: voided18.totalCents,
+    }
+
+    const all = await fetchOrders(client, HISTORY_RANGE)
+    const voided = await fetchOrders(client, { ...HISTORY_RANGE, status: ORDER_STATUS.voided })
+    const didi = await fetchOrders(client, { ...HISTORY_RANGE, channel: CHANNEL.didiFood })
+
+    expect(all.totals).toEqual(expected)
+    expect(voided.totals).toEqual(expected)
+    expect(didi.totals).toEqual({
+      orderCount: 1,
+      salesCents: didi18.totalCents,
+      voidedCount: 0,
+      voidedCents: 0,
+    })
+  })
+
   it("pages through every order once, in a stable order", async () => {
     const { client, deviceId } = await startSyncSession()
     const day = { from: "2026-11-18", to: "2026-11-18" }
@@ -88,6 +113,12 @@ describe("GET /api/v1/orders", () => {
     const response = await fetchOrders(client, HISTORY_RANGE)
 
     expect(response).toMatchObject({ items: [], totalItems: 0, totalPages: 0 })
+    expect(response.totals).toEqual({
+      orderCount: 0,
+      salesCents: 0,
+      voidedCount: 0,
+      voidedCents: 0,
+    })
   })
 
   it.each<Record<string, string>>([

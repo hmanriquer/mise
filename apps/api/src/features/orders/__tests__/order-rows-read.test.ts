@@ -19,7 +19,7 @@ const OTHER_RANGES = [
   { from: "2026-12-01", to: "2027-01-31" },
 ]
 const OTHER_ORDERS_PER_DAY = 30
-// The count reads each order's index entry and row; the page does it again to sort.
+// The totals read each order's index entry and row; the page does it again to sort.
 const MAX_ROWS_READ_PER_MONTH_ORDER = 4
 // A range scan may read one index entry past its end: one per statement at most.
 const MAX_BOUNDARY_ROWS = 2

@@ -1,4 +1,5 @@
 import { toBusinessDate } from "@workspace/contracts"
+import type { ReactNode } from "react"
 import { SYNC_PHASE, useClock, useSyncStatus } from "@/features/shared"
 import { DashboardHeader } from "../components/dashboard-header"
 import { DashboardSkeleton } from "../components/dashboard-skeleton"
@@ -19,26 +20,30 @@ import {
 } from "../helpers/period-navigation"
 import { SUMMARY_VIEW, toSummaryView } from "../helpers/summary-view"
 import { useReportSummary } from "../queries/report-summary-query"
+import type { DashboardPeriod } from "../types/dashboard-period"
 import type { DashboardSearch } from "../types/dashboard-search"
 import { DashboardSummary } from "./dashboard-summary"
 
 interface DashboardSectionProps {
   search: DashboardSearch
   onSearchChange: (search: DashboardSearch) => void
+  // The "Exportar CSV" menu for the period on screen (#20), composed by the route.
+  exportMenu?: (period: DashboardPeriod) => ReactNode
 }
 
 // The period lives in the URL (`?period=&date=`), so any view of the tablero can be bookmarked.
-export function DashboardSection({ search, onSearchChange }: DashboardSectionProps) {
+export function DashboardSection({ search, onSearchChange, exportMenu }: DashboardSectionProps) {
   const today = toBusinessDate(useClock().now())
   const view = resolvePeriodView(search, today)
   const { state, refetch } = useReportSummary(view.period, view.range)
   const deviceOffline = useSyncStatus().phase === SYNC_PHASE.offline
   const summaryView = toSummaryView(state, deviceOffline)
+  const periodLabel = formatPeriodLabel(view.period, view.range, today)
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 p-4">
       <DashboardHeader
-        periodLabel={formatPeriodLabel(view.period, view.range, today)}
+        periodLabel={periodLabel}
         controls={
           <>
             <PeriodToggle
@@ -55,6 +60,7 @@ export function DashboardSection({ search, onSearchChange }: DashboardSectionPro
               today={today}
               onDatePick={(date) => onSearchChange(searchForDate(view, date))}
             />
+            {exportMenu?.({ range: view.range, label: periodLabel })}
           </>
         }
       />

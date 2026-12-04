@@ -9,7 +9,7 @@ function pad(value: number): string {
   return String(value).padStart(DATE_PART_LENGTH, PAD_CHARACTER)
 }
 
-// The calendar picks local-midnight Dates; the tablero speaks business dates (YYYY-MM-DD).
+// The calendar picks local-midnight Dates; the screens speak business dates (YYYY-MM-DD).
 export function toCalendarDate(date: BusinessDate): Date {
   const [year, month, day] = date.split(DATE_SEPARATOR).map(Number)
   return new Date(year ?? 0, (month ?? MONTH_INDEX_OFFSET) - MONTH_INDEX_OFFSET, day)

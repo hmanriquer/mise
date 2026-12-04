@@ -48,8 +48,22 @@ export const orderSummarySchema = z.object({
 
 export type OrderSummary = z.infer<typeof orderSummarySchema>
 
+const countSchema = z.number().int().nonnegative()
+
+// Totals of the whole range under the channel and payment filters, whatever the status filter
+// or page: live orders count as sales, voided ones are reported apart and never added in.
+export const orderListTotalsSchema = z.object({
+  orderCount: countSchema,
+  salesCents: orderFields.totalCents,
+  voidedCount: countSchema,
+  voidedCents: orderFields.totalCents,
+})
+
+export type OrderListTotals = z.infer<typeof orderListTotalsSchema>
+
 export const orderListResponseSchema = pageInfoSchema.extend({
   items: z.array(orderSummarySchema),
+  totals: orderListTotalsSchema,
 })
 
 export type OrderListResponse = z.infer<typeof orderListResponseSchema>

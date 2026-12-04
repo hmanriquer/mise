@@ -12,6 +12,7 @@ export { ROUTES } from "./constants/routes"
 export { CHANNEL_LABELS, PAYMENT_METHOD_LABELS } from "./constants/sales-labels"
 export { SYNC_COPY, SYNC_REJECTION_COPY } from "./constants/sync-copy"
 export { createBrowserNetworkStatus } from "./helpers/browser-network-status"
+export { fromCalendarDate, toCalendarDate } from "./helpers/calendar-date"
 export { createApiClient } from "./helpers/create-api-client"
 export { createIndexedDbCacheStorage } from "./helpers/create-indexed-db-cache-storage"
 export { detectShellLayout } from "./helpers/detect-shell-layout"
@@ -19,6 +20,7 @@ export { describeDevice } from "./helpers/device-identity"
 export {
   formatCalendarDate,
   formatClockTime,
+  formatDayAndMonth,
   formatFullDate,
 } from "./helpers/format-business-time"
 export {

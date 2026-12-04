@@ -1,4 +1,4 @@
-import type { OrderLine } from "@workspace/contracts"
+import type { OrderLine, OrderListTotals } from "@workspace/contracts"
 import { asc, type Database, device, eq, order, orderItem } from "@workspace/db"
 import type { PageWindow } from "../../shared"
 import type { OrderDetailRow, OrderListFilters, OrderSummaryRow } from "../types/order-rows"
@@ -30,15 +30,23 @@ const ORDER_LINE_COLUMNS = {
   note: orderItem.note,
 }
 
+// An aggregate without GROUP BY always answers one row; this only satisfies the types.
+const EMPTY_TOTALS: OrderListTotals = {
+  orderCount: 0,
+  salesCents: 0,
+  voidedCount: 0,
+  voidedCents: 0,
+}
+
 export function createOrderRepository(db: Database) {
   return {
-    // Count and page in one db.batch(): one round trip.
+    // Totals and page in one db.batch(): one round trip.
     async listPage(
       filters: OrderListFilters,
       window: PageWindow,
-    ): Promise<{ totalItems: number; rows: OrderSummaryRow[] }> {
-      const [[counted], rows] = await db.batch(buildOrderListQueries(db, filters, window))
-      return { totalItems: counted?.totalItems ?? 0, rows }
+    ): Promise<{ totals: OrderListTotals; rows: OrderSummaryRow[] }> {
+      const [[totals], rows] = await db.batch(buildOrderListQueries(db, filters, window))
+      return { totals: totals ?? EMPTY_TOTALS, rows }
     },
 
     async findDetail(orderId: string): Promise<{ row: OrderDetailRow; lines: OrderLine[] } | null> {

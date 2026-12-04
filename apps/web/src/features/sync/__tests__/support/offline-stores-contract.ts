@@ -68,6 +68,7 @@ export function describeOfflineStoresContract(name: string, create: () => Offlin
           order: event,
           sync,
           voidedAt: null,
+          voidReason: null,
         },
         expectedCounter: { businessDate: FRIDAY, lastSeq: 0 },
         nextCounter: { businessDate: FRIDAY, lastSeq: 1 },
@@ -114,7 +115,7 @@ export function describeOfflineStoresContract(name: string, create: () => Offlin
 
       expect((await outbox.list()).map((entry) => entry.id)).toEqual([event.id, voided.id])
       const [order] = await localOrders.listForBusinessDate(FRIDAY)
-      expect(order?.voidedAt).toBe(FRIDAY_EVENING)
+      expect(order).toMatchObject({ voidedAt: FRIDAY_EVENING, voidReason: "Cliente canceló" })
     })
 
     it("starts folios over for a new device and raises the counter to the server's", async () => {

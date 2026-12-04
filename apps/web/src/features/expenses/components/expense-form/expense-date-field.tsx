@@ -7,7 +7,7 @@ import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { Popover, PopoverContent, PopoverTrigger } from "@workspace/ui/components/popover"
 import { useId, useState } from "react"
 import { es } from "react-day-picker/locale"
-import { fromCalendarDate, toCalendarDate } from "@/features/dashboard"
+import { fromCalendarDate, toCalendarDate } from "@/features/shared"
 import { EXPENSES_COPY } from "../../constants/copy"
 import { expenseDateLabel } from "../../helpers/expense-dates"
 

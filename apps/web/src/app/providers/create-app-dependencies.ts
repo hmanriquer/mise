@@ -10,7 +10,13 @@ import {
   markSessionExpired,
 } from "@/features/auth"
 import type { CatalogDependencies } from "@/features/catalog"
+import {
+  createApiExportGateway,
+  createBrowserFileSaver,
+  type ExportsDependencies,
+} from "@/features/exports"
 import { createApiHomeDataSource, type HomeDataSource } from "@/features/home"
+import { createApiOrdersGateway, type OrdersDependencies } from "@/features/orders"
 import {
   createApiTicketProfileLoader,
   createBrowserPrintingService,
@@ -46,6 +52,8 @@ export interface AppDependencies {
   sync: SyncDependencies
   catalog: CatalogDependencies
   cart: CartStore
+  orders: OrdersDependencies
+  exports: ExportsDependencies
 }
 
 // The composition root: the only place that builds concrete adapters (Better Auth, Ky,
@@ -92,5 +100,7 @@ export function createAppDependencies(target: Window): AppDependencies {
     sync: offline.sync,
     catalog: offline.catalog,
     cart: createCartStore(),
+    orders: { gateway: createApiOrdersGateway(apiClient), localOrders: offline.localOrders },
+    exports: { gateway: createApiExportGateway(apiClient), saver: createBrowserFileSaver(target) },
   }
 }
