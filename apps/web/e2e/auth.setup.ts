@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { type Browser, expect, type Page, test as setup } from "@playwright/test"
 import {
   API_PATH_PREFIX,
@@ -8,6 +8,8 @@ import {
 } from "@workspace/contracts"
 import { AUTH_COPY } from "../src/features/auth/constants/copy"
 import { HOME_COPY } from "../src/features/home/constants/copy"
+import { SYNC_FEATURE_COPY } from "../src/features/sync/constants/copy"
+import { MISE_DATABASE_NAME } from "../src/features/sync/constants/database"
 import { E2E_OWNER, OWNER_STATE_PATH, readBootstrapToken } from "./helpers/local-owner"
 
 const LOGIN_PATH = "/login"
@@ -18,6 +20,7 @@ const PASSWORD_SIGN_IN_URL = `${API_PATH_PREFIX}/auth/sign-in/email`
 const HTTP_CREATED = 201
 const HTTP_OK = 200
 const HTTP_GONE = 410
+const DEVICE_REGISTRATION = SYNC_FEATURE_COPY.deviceRegistration
 
 // Requests run inside the page, so they carry the app's origin and its Secure cookies.
 function postJson(page: Page, url: string, body: unknown, headers: Record<string, string> = {}) {
@@ -34,9 +37,17 @@ function postJson(page: Page, url: string, body: unknown, headers: Record<string
   )
 }
 
+// A saved state from before device registration would stop every test at its dialog.
+function savedStateHasDevice(): boolean {
+  const saved = JSON.parse(readFileSync(OWNER_STATE_PATH, "utf8"))
+  return saved.origins.some((origin: { indexedDB?: { name: string }[] }) =>
+    origin.indexedDB?.some((database) => database.name === MISE_DATABASE_NAME),
+  )
+}
+
 // Password sign-ins are rate limited, so a still-valid saved session is reused across runs.
 async function hasValidSavedSession(browser: Browser): Promise<boolean> {
-  if (!existsSync(OWNER_STATE_PATH)) {
+  if (!existsSync(OWNER_STATE_PATH) || !savedStateHasDevice()) {
     return false
   }
   const context = await browser.newContext({ storageState: OWNER_STATE_PATH })
@@ -76,9 +87,17 @@ setup("signs the owner in once for the suite", async ({ browser, page }) => {
   await signInOwner(page)
 
   await page.goto(HOME_PATH)
+  // The first start registers the device, keeping the suggested label.
+  const registration = page.getByRole("dialog", { name: DEVICE_REGISTRATION.title })
+  await expect(registration.getByLabel(DEVICE_REGISTRATION.label)).toHaveValue(
+    DEVICE_REGISTRATION.defaultLabel,
+  )
+  await registration.getByRole("button", { name: DEVICE_REGISTRATION.submit }).click()
+  await expect(registration).toBeHidden()
   await page.getByRole("button", { name: AUTH_COPY.registerPasskey.notNow }).click()
   await expect(
     page.getByRole("heading", { level: 1, name: HOME_COPY.greeting(E2E_OWNER.name) }),
   ).toBeVisible()
-  await page.context().storageState({ path: OWNER_STATE_PATH })
+  // The device lives in IndexedDB, so the saved state carries it to every test.
+  await page.context().storageState({ path: OWNER_STATE_PATH, indexedDB: true })
 })

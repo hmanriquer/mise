@@ -39,6 +39,7 @@ import { layoutRoute, pageRoute, renderRoutes } from "./render-routes"
 // Friday 20 November 2026, 21:50 in Mexico City.
 export const TEST_NOW = Date.parse("2026-11-21T03:50:00.000Z")
 const AUTHENTICATED_LAYOUT_ID = "authenticated"
+export const TEST_DEVICE = { code: "A", label: "Mostrador" } as const
 
 export interface TestAppOptions {
   initialPath: string
@@ -49,6 +50,13 @@ export interface TestAppOptions {
   homeData?: HomeDataSource
   clock?: Clock
   shellLayout?: ShellLayout
+}
+
+// Device registration is not rendered here, so the device is already registered by default.
+function registeredDeviceStores(): DeviceStatusStores {
+  const stores = createDeviceStatusStores()
+  stores.device.getState().registered(TEST_DEVICE.code, TEST_DEVICE.label)
+  return stores
 }
 
 function buildRoutes(root: AnyRoute): AnyRoute[] {
@@ -79,7 +87,7 @@ export function renderApp(options: TestAppOptions) {
   })
   const gateway = options.gateway ?? createFakeAuthGateway()
   const memory = options.memory ?? createTestDeviceAuthMemory()
-  const stores = options.stores ?? createDeviceStatusStores()
+  const stores = options.stores ?? registeredDeviceStores()
 
   const withProviders = (app: ReactNode) => (
     <QueryClientProvider client={queryClient}>

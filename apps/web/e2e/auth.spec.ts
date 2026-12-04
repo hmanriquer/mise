@@ -25,10 +25,12 @@ async function addVirtualAuthenticator(context: BrowserContext, page: Page) {
   await session.send("WebAuthn.addVirtualAuthenticator", { options: VIRTUAL_AUTHENTICATOR })
 }
 
-// The saved session's cookies without its device memory, so this device has no passkey yet.
-function signedInCookiesOnly() {
+// The saved session without its passkey memory (localStorage), so this device has no passkey
+// yet. Its registered device (IndexedDB) stays, so the test does not use up a device code.
+function signedInWithoutPasskey() {
   const saved = JSON.parse(readFileSync(OWNER_STATE_PATH, "utf8"))
-  return { cookies: saved.cookies, origins: [] }
+  const origins = saved.origins.map((origin: object) => ({ ...origin, localStorage: [] }))
+  return { cookies: saved.cookies, origins }
 }
 
 test.describe("signed out", () => {
@@ -45,7 +47,7 @@ test.describe("signed out", () => {
 })
 
 test("registers a passkey on this device and signs in with it", async ({ browser }) => {
-  const context = await browser.newContext({ storageState: signedInCookiesOnly() })
+  const context = await browser.newContext({ storageState: signedInWithoutPasskey() })
   const page = await context.newPage()
   await addVirtualAuthenticator(context, page)
 
