@@ -1,12 +1,12 @@
 import { toBusinessDate } from "@workspace/contracts"
 import { describe, expect, it } from "vitest"
-import { orderEvent } from "./support/sync-events"
+import { orderEvent } from "../../shared/__tests__/support/sync-events"
 import {
   CURRENT_DEVICE_URL,
   registerDevice,
   startSyncSession,
   syncResults,
-} from "./support/sync-session"
+} from "../../shared/__tests__/support/sync-session"
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000
 

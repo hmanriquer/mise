@@ -8,7 +8,7 @@ import {
   type PaymentMethod,
 } from "@workspace/contracts"
 import { device, eq, expense, order, orderItem, variant } from "@workspace/db"
-import { testDatabase } from "./sales-database"
+import { testDatabase } from "../../../shared/__tests__/support/test-database"
 
 const CREATED_AT_MS = Date.parse("2026-11-01T18:00:00.000Z")
 // Midday in Mexico City, so the business date never depends on the hour.

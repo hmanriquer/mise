@@ -2,7 +2,7 @@ import { DEVICE_ERROR, SYNC_BATCH_SIZE, SYNC_ERROR, SYNC_RESULT } from "@workspa
 import { describe, expect, it } from "vitest"
 import { ERROR_CODES } from "../../shared"
 import { createOwnerClient } from "../../shared/__tests__/support/owner-client"
-import { orderEvent } from "./support/sync-events"
+import { orderEvent } from "../../shared/__tests__/support/sync-events"
 import {
   postSync,
   revokeDevice,
@@ -10,7 +10,7 @@ import {
   SYNC_URL,
   startSyncSession,
   syncResults,
-} from "./support/sync-session"
+} from "../../shared/__tests__/support/sync-session"
 
 function orderBatch(deviceId: string, size: number) {
   return Promise.all(

@@ -8,8 +8,8 @@ import {
 } from "@workspace/contracts"
 import { describe, expect, it } from "vitest"
 import { auditRows } from "../../shared/__tests__/support/audit-rows"
-import { COREANA_QUESO, orderEvent } from "../../sync/__tests__/support/sync-events"
-import { startSyncSession, syncResults } from "../../sync/__tests__/support/sync-session"
+import { COREANA_QUESO, orderEvent } from "../../shared/__tests__/support/sync-events"
+import { startSyncSession, syncResults } from "../../shared/__tests__/support/sync-session"
 import {
   BANDERILLA_ID,
   COREANA_QUESO_ID,

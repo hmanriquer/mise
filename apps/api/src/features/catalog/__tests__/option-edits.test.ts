@@ -9,8 +9,8 @@ import {
   PRODUCT_OPTION_GROUPS_PATH,
 } from "@workspace/contracts"
 import { describe, expect, it } from "vitest"
-import { orderEvent } from "../../sync/__tests__/support/sync-events"
-import { startSyncSession, syncResults } from "../../sync/__tests__/support/sync-session"
+import { orderEvent } from "../../shared/__tests__/support/sync-events"
+import { startSyncSession, syncResults } from "../../shared/__tests__/support/sync-session"
 import {
   BANDERILLA_ID,
   BANDERILLA_VARIANTS,

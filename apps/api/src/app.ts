@@ -17,7 +17,9 @@ import {
 } from "./features/auth"
 import { catalogRoutes } from "./features/catalog"
 import { deviceRoutes } from "./features/devices"
+import { expenseRoutes } from "./features/expenses"
 import { healthRoutes } from "./features/health"
+import { orderRoutes } from "./features/orders"
 import { reportRoutes } from "./features/reports"
 import {
   API_CONTENT_SECURITY_POLICY,
@@ -49,3 +51,5 @@ app.route(API_VERSION_PREFIX, catalogRoutes)
 app.route(API_VERSION_PREFIX, reportRoutes)
 app.route(API_VERSION_PREFIX, deviceRoutes)
 app.route(API_VERSION_PREFIX, syncRoutes)
+app.route(API_VERSION_PREFIX, orderRoutes)
+app.route(API_VERSION_PREFIX, expenseRoutes)
