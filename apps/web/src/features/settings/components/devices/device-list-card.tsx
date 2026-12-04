@@ -30,7 +30,7 @@ export function DeviceListCard({
   const nowMs = useClock().now()
 
   return (
-    <Card>
+    <Card className="self-start">
       <CardHeader>
         <CardTitle>{COPY.listTitle}</CardTitle>
         <CardDescription>{COPY.listDescription}</CardDescription>
