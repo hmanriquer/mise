@@ -30,7 +30,7 @@ Open http://localhost:3000. It serves the SPA and forwards `/api/*` to `mise-api
 | `pnpm format` | Formats and fixes with Biome. |
 | `pnpm typecheck` | Runs strict TypeScript checks in every package. |
 | `pnpm test` | Runs the unit and component tests. |
-| `pnpm test:e2e` | Runs the Playwright end-to-end tests (builds and previews the web app). |
+| `pnpm test:e2e` | Runs the Playwright end-to-end tests. It creates `apps/api/.dev.vars` if missing, applies local migrations, builds and previews the web app on port 3000 (the auth origin) and signs in a local test owner. |
 | `pnpm check:lines` | Fails when a file exceeds the non-blank line limits. |
 | `pnpm check:deps` | Fails when a forbidden package (Radix, Lucide) appears in a `package.json`. |
 | `pnpm db:generate` | Generates a D1 migration in `packages/db/migrations` from the Drizzle schema. |
