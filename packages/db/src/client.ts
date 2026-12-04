@@ -14,11 +14,13 @@ export {
   between,
   count,
   eq,
+  getTableColumns,
   getTableName,
   inArray,
   isNull,
+  max,
   type SQL,
   type SQLWrapper,
   sql,
 } from "drizzle-orm"
-export type { SQLiteColumn } from "drizzle-orm/sqlite-core"
+export type { SQLiteColumn, SQLiteTable } from "drizzle-orm/sqlite-core"

@@ -1,3 +1,4 @@
+import { buildAuditLogRow } from "../helpers/build-audit-log-row"
 import type { AuditLogRepository } from "../repositories/audit-log-repository"
 import type { AuditEntry } from "../types/audit-entry"
 import type { Clock, IdGenerator } from "../types/ports"
@@ -15,14 +16,9 @@ export function createAuditLogWriter({
 }: AuditLogWriterDependencies) {
   return {
     async record(entry: AuditEntry): Promise<void> {
-      await repository.insert({
-        id: idGenerator.next(),
-        action: entry.action,
-        entityType: entry.entityType ?? null,
-        entityId: entry.entityId ?? null,
-        details: entry.details ? JSON.stringify(entry.details) : null,
-        occurredAt: clock.now(),
-      })
+      await repository.insert(
+        buildAuditLogRow(entry, { id: idGenerator.next(), occurredAt: clock.now() }),
+      )
     },
   }
 }
