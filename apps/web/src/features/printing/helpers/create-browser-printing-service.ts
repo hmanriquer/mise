@@ -30,9 +30,10 @@ export function createBrowserPrintingService(
       createPrintFrame: createBrowserPrintFrameFactory(target.document),
       clock: systemClock,
     })
+  const webUsbAvailable = "usb" in target.navigator
   const createWebUsb = () =>
     // Browsers without WebUSB (Firefox, Safari) can only print through the print dialog.
-    "usb" in target.navigator
+    webUsbAvailable
       ? createWebUsbTransport({ usb: target.navigator.usb, encode: encodeEscPosLazily })
       : createKiosk()
   const selector = createPrinterTransportSelector({
@@ -48,5 +49,6 @@ export function createBrowserPrintingService(
     notifier: createToastPrintNotifier(),
     loadProfile,
     reportStatus,
+    webUsbAvailable,
   })
 }

@@ -1,11 +1,11 @@
-import { type QueryClient, queryOptions } from "@tanstack/react-query"
+import { type QueryClient, queryOptions, useQuery } from "@tanstack/react-query"
 import {
   type BusinessProfile,
   businessProfileSchema,
   SETTINGS_PROFILE_PATH,
 } from "@workspace/contracts"
 import type { KyInstance } from "ky"
-import { OFFLINE_PERSISTED_QUERY } from "@/features/shared"
+import { OFFLINE_PERSISTED_QUERY, useApiClient } from "@/features/shared"
 import { DEFAULT_TICKET_PROFILE } from "../constants/ticket-profile"
 import type { LoadTicketProfile, TicketProfile } from "../types/ticket-profile"
 
@@ -27,7 +27,7 @@ export function businessProfileQueryOptions(api: KyInstance) {
   })
 }
 
-function toTicketProfile(profile: BusinessProfile): TicketProfile {
+export function toTicketProfile(profile: BusinessProfile): TicketProfile {
   return {
     name: profile.name,
     tagline: profile.tagline,
@@ -35,6 +35,17 @@ function toTicketProfile(profile: BusinessProfile): TicketProfile {
     ticketFooter: profile.ticketFooter,
     printCustomerTicket: profile.printCustomerTicket,
   }
+}
+
+// The business profile as GET /settings/profile serves it (Ajustes edits it).
+export function useBusinessProfile() {
+  return useQuery(businessProfileQueryOptions(useApiClient()))
+}
+
+// What tickets print with right now: the served profile, or the seeded one until it loads.
+export function useTicketProfile(): TicketProfile {
+  const { data } = useBusinessProfile()
+  return data === undefined ? DEFAULT_TICKET_PROFILE : toTicketProfile(data)
 }
 
 interface TicketProfileLoaderDependencies {

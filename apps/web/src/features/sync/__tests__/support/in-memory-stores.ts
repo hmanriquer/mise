@@ -58,6 +58,10 @@ export function createInMemoryStores(device: DeviceRecord | null = null) {
       state.device = record
       state.counter = null
     },
+    async relabelDevice(label) {
+      state.device = state.device === null ? null : { ...state.device, label }
+      return state.device
+    },
     readFolioCounter: async () => state.counter,
     async raiseFolioCounter(businessDate, serverLastSeq) {
       state.counter = reconcileFolioCounter(state.counter, businessDate, serverLastSeq)

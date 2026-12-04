@@ -42,6 +42,12 @@ export function formatFullDate(epochMs: number): string {
   return SHARED_COPY.dates.withYear(formatDayAndMonth(epochMs), dayPartsOf(epochMs).year)
 }
 
+// "12 de noviembre de 2026", without the weekday (Ajustes: passkeys and devices).
+export function formatCalendarDate(epochMs: number): string {
+  const { day, month, year } = dayPartsOf(epochMs)
+  return SHARED_COPY.dates.calendarDate(day, month, year)
+}
+
 // "21:14", in the business time zone.
 export function formatClockTime(epochMs: number): string {
   return clockTimeFormatter.format(epochMs)

@@ -1,5 +1,8 @@
 export { BrandIcon, BrandMark } from "./components/brand-mark"
+export { ConfirmDestructiveDialog } from "./components/confirm-destructive-dialog"
+export { LoadFailedAlert } from "./components/load-failed-alert"
 export { PrinterStatusChip } from "./components/printer-status-chip"
+export { RenameDialog, type RenameDialogCopy } from "./components/rename-dialog"
 export { SyncStatusChip } from "./components/sync-status-chip"
 export { HTTP_STATUS, HTTP_UNAUTHORIZED } from "./constants/api"
 export { SHARED_COPY } from "./constants/copy"
@@ -13,7 +16,11 @@ export { createApiClient } from "./helpers/create-api-client"
 export { createIndexedDbCacheStorage } from "./helpers/create-indexed-db-cache-storage"
 export { detectShellLayout } from "./helpers/detect-shell-layout"
 export { describeDevice } from "./helpers/device-identity"
-export { formatClockTime, formatFullDate } from "./helpers/format-business-time"
+export {
+  formatCalendarDate,
+  formatClockTime,
+  formatFullDate,
+} from "./helpers/format-business-time"
 export {
   printerBecameReady,
   printerBecameUnavailable,
