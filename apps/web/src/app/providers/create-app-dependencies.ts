@@ -16,6 +16,7 @@ import {
   createInMemoryPrinterConfigStore,
   type PrintingService,
 } from "@/features/printing"
+import { type CartStore, createCartStore } from "@/features/selling"
 import {
   createApiClient,
   createBrowserNetworkStatus,
@@ -44,6 +45,7 @@ export interface AppDependencies {
   shellLayout: ShellLayout
   sync: SyncDependencies
   catalog: CatalogDependencies
+  cart: CartStore
 }
 
 // The composition root: the only place that builds concrete adapters (Better Auth, Ky,
@@ -89,5 +91,6 @@ export function createAppDependencies(target: Window): AppDependencies {
     shellLayout: detectShellLayout(target),
     sync: offline.sync,
     catalog: offline.catalog,
+    cart: createCartStore(),
   }
 }
