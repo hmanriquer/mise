@@ -22,6 +22,7 @@ const FIRST_DAY_OF_MONTH = 1
 // Day 0 of the next month is the last day of this one.
 const LAST_DAY_OFFSET = 0
 const ISO_DATE_LENGTH = "YYYY-MM-DD".length
+const INCLUDED_END_DAY = 1
 
 export const dateRangeSchema = z.object({ from: businessDateSchema, to: businessDateSchema })
 
@@ -79,6 +80,11 @@ export function previousPeriodRange(period: ReportPeriod, date: BusinessDate): D
 
 export function nextPeriodRange(period: ReportPeriod, date: BusinessDate): DateRange {
   return periodRange(period, addDays(periodRange(period, date).to, 1))
+}
+
+// Both ends included: a single day counts 1.
+export function countDaysInRange(range: DateRange): number {
+  return (toUtcMs(range.to) - toUtcMs(range.from)) / MS_PER_DAY + INCLUDED_END_DAY
 }
 
 export function datesInRange(range: DateRange): BusinessDate[] {
