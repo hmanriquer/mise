@@ -8,9 +8,10 @@ import {
 } from "../constants/export-columns"
 import type { ExpenseExportRow, OrderLineExportRow } from "../types/export-rows"
 import { formatLocalTime } from "./local-time"
+import { toSpreadsheetText } from "./spreadsheet-text"
 
-function optionalCell(value: string | null): string {
-  return value ?? EMPTY_CELL
+function optionalTextCell(value: string | null): string {
+  return value === null ? EMPTY_CELL : toSpreadsheetText(value)
 }
 
 function optionalMoneyCell(cents: number | null): string {
@@ -26,17 +27,17 @@ export function toOrderLineCells(row: OrderLineExportRow): string[] {
     formatLocalTime(row.soldAt),
     CHANNEL_LABELS[row.channel],
     PAYMENT_METHOD_LABELS[row.paymentMethod],
-    optionalCell(row.customerName),
-    optionalCell(row.externalRef),
-    row.productName,
-    row.variantLabel,
+    optionalTextCell(row.customerName),
+    optionalTextCell(row.externalRef),
+    toSpreadsheetText(row.productName),
+    toSpreadsheetText(row.variantLabel),
     String(row.quantity),
     formatCentsAsDecimal(row.unitPriceCents),
     formatCentsAsDecimal(row.lineTotalCents),
     optionalMoneyCell(row.unitCostCents),
     formatCentsAsDecimal(row.orderTotalCents),
     row.voidedAt === null ? VOIDED_LABEL.live : VOIDED_LABEL.voided,
-    optionalCell(row.voidReason),
+    optionalTextCell(row.voidReason),
   ]
 }
 
@@ -46,8 +47,8 @@ export function toExpenseCells(row: ExpenseExportRow): string[] {
     row.businessDate,
     formatLocalTime(row.spentAt),
     EXPENSE_CATEGORY_LABELS[row.category],
-    row.description,
-    optionalCell(row.supplier),
+    toSpreadsheetText(row.description),
+    optionalTextCell(row.supplier),
     formatCentsAsDecimal(row.amountCents),
   ]
 }
