@@ -45,7 +45,6 @@ export const PRINTING_SPIKE_COPY = {
     printed: "window.print() regresó",
     failed: "Error",
     cancelled: "Vinculación cancelada",
-    noEndpoint: "La impresora no tiene un endpoint bulk OUT",
     twoTicketsDone: "Dos tickets enviados",
   },
 } as const

@@ -1,4 +1,4 @@
-import { PRINTING_SPIKE_COPY } from "../constants/copy"
+import { PRINTING_COPY } from "../constants/copy"
 import { USB_DEFAULT_CONFIGURATION } from "../constants/usb"
 import { findBulkOutEndpoint } from "./find-bulk-out-endpoint"
 
@@ -11,7 +11,7 @@ async function claimedTarget(device: USBDevice) {
   }
   const target = findBulkOutEndpoint(device)
   if (target === null) {
-    throw new Error(PRINTING_SPIKE_COPY.events.noEndpoint)
+    throw new Error(PRINTING_COPY.errors.noBulkOutEndpoint)
   }
   const usbInterface = device.configuration?.interfaces.find(
     (candidate) => candidate.interfaceNumber === target.interfaceNumber,
@@ -22,7 +22,7 @@ async function claimedTarget(device: USBDevice) {
   return target
 }
 
-// The device stays open and claimed between jobs, which is how #12 would keep a paired tablet.
+// The device stays open and claimed between jobs, so a paired tablet prints without delay.
 export async function sendToUsbPrinter(
   device: USBDevice,
   bytes: Uint8Array,

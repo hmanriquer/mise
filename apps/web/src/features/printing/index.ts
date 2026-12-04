@@ -1,1 +1,27 @@
-export { BrowserPrintingSpikeSection } from "./spike/sections/browser-printing-spike-section"
+// The ESC/POS encoder and WebUSB stay out of this barrel's eager imports: the encoder loads
+// lazily (encode-esc-pos-lazily) and WebUSB is only touched when a transport is built.
+export { PRINTING_COPY } from "./constants/copy"
+export { DEFAULT_TICKET_PROFILE } from "./constants/ticket-profile"
+export { buildCustomerTicket } from "./helpers/build-customer-ticket"
+export { buildKitchenTicket } from "./helpers/build-kitchen-ticket"
+export {
+  type BrowserPrintingDependencies,
+  createBrowserPrintingService,
+} from "./helpers/create-browser-printing-service"
+export type { PrintingService } from "./helpers/create-printing-service"
+export { createInMemoryPrinterConfigStore } from "./helpers/in-memory-printer-config-store"
+export { selectOrderTickets, toTicketOrder } from "./helpers/select-order-tickets"
+export { PrintingProvider, usePrinting } from "./providers/printing-provider"
+export { PrintingSpikePage } from "./spike/sections/printing-spike-page"
+export { PRINT_OUTCOME, type PrintOutcome } from "./types/print-outcome"
+export {
+  PRINTER_ADAPTER,
+  type PrinterAdapter,
+  type PrinterConfig,
+  type PrinterConfigStore,
+  printerConfigSchema,
+} from "./types/printer-config"
+export type { PrinterTransport } from "./types/printer-transport"
+export type { TicketDocument } from "./types/ticket-document"
+export type { TicketOptions, TicketOrder } from "./types/ticket-order"
+export type { LoadTicketProfile, TicketProfile } from "./types/ticket-profile"

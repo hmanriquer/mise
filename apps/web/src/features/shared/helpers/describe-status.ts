@@ -16,8 +16,13 @@ export function describeSyncStatus(status: SyncStatus): string {
     : SHARED_COPY.sync.offlineQueued(status.queuedCount)
 }
 
+const PRINTER_LABEL_BY_PHASE = {
+  [PRINTER_PHASE.ready]: SHARED_COPY.printer.ready,
+  [PRINTER_PHASE.unavailable]: SHARED_COPY.printer.unavailable,
+  [PRINTER_PHASE.needsReconnect]: SHARED_COPY.printer.needsReconnect,
+  [PRINTER_PHASE.printDialogShown]: SHARED_COPY.printer.printDialogShown,
+} as const
+
 export function describePrinterStatus(status: PrinterStatus): string {
-  return status.phase === PRINTER_PHASE.ready
-    ? SHARED_COPY.printer.ready
-    : SHARED_COPY.printer.unavailable
+  return PRINTER_LABEL_BY_PHASE[status.phase]
 }
