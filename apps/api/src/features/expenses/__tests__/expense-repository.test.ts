@@ -44,7 +44,7 @@ describe("expense repository", () => {
     expect(await auditRows(AUDIT_ACTION.expenseUpdated)).toEqual([])
   })
 
-  it("lists through expense_business_date_idx", async () => {
+  it("lists through expense_business_date_id_idx", async () => {
     const queries = buildExpenseListQueries(
       testDatabase(),
       { from: "2026-11-01", to: "2026-11-30" },
@@ -52,7 +52,7 @@ describe("expense repository", () => {
     )
 
     for (const query of queries) {
-      expect(await queryPlan(query)).toContain("USING INDEX expense_business_date_idx")
+      expect(await queryPlan(query)).toContain("USING INDEX expense_business_date_id_idx")
     }
   })
 })

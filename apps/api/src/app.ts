@@ -16,11 +16,13 @@ import {
   sessionRoutes,
 } from "./features/auth"
 import { catalogRoutes } from "./features/catalog"
-import { deviceRoutes } from "./features/devices"
+import { deviceManagementRoutes, deviceRoutes } from "./features/devices"
 import { expenseRoutes } from "./features/expenses"
+import { exportRoutes } from "./features/exports"
 import { healthRoutes } from "./features/health"
 import { orderRoutes } from "./features/orders"
 import { reportRoutes } from "./features/reports"
+import { profileRoutes } from "./features/settings"
 import {
   API_CONTENT_SECURITY_POLICY,
   type AppEnv,
@@ -50,6 +52,9 @@ app.route(API_VERSION_PREFIX, sessionRoutes)
 app.route(API_VERSION_PREFIX, catalogRoutes)
 app.route(API_VERSION_PREFIX, reportRoutes)
 app.route(API_VERSION_PREFIX, deviceRoutes)
+app.route(API_VERSION_PREFIX, deviceManagementRoutes)
 app.route(API_VERSION_PREFIX, syncRoutes)
 app.route(API_VERSION_PREFIX, orderRoutes)
 app.route(API_VERSION_PREFIX, expenseRoutes)
+app.route(API_VERSION_PREFIX, profileRoutes)
+app.route(API_VERSION_PREFIX, exportRoutes)

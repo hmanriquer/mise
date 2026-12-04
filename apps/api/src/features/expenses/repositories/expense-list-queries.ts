@@ -14,7 +14,7 @@ import type { PageWindow } from "../../shared"
 import type { ExpenseListFilters } from "../types/expense-rows"
 import { EXPENSE_COLUMNS } from "./expense-columns"
 
-// The business_date range reads expense_business_date_idx. Deleted expenses never count.
+// The business_date range reads expense_business_date_id_idx. Deleted expenses never count.
 function matching(filters: ExpenseListFilters): SQL | undefined {
   return and(
     between(expense.businessDate, filters.from, filters.to),

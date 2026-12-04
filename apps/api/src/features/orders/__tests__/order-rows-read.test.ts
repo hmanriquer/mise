@@ -29,9 +29,9 @@ function listQueries() {
 }
 
 describe("order list D1 reads", () => {
-  it("search order_business_date_idx for the date range", async () => {
+  it("search order_business_date_id_idx for the date range", async () => {
     for (const query of listQueries()) {
-      expect(await queryPlan(query)).toContain("USING INDEX order_business_date_idx")
+      expect(await queryPlan(query)).toContain("USING INDEX order_business_date_id_idx")
     }
   })
 
