@@ -1,9 +1,4 @@
-import {
-  countsAsSupplies,
-  type DateRange,
-  EXPENSE_CATEGORY,
-  enumValues,
-} from "@workspace/contracts"
+import { type DateRange, SUPPLY_EXPENSE_CATEGORIES } from "@workspace/contracts"
 import {
   and,
   between,
@@ -18,8 +13,6 @@ import {
 } from "@workspace/db"
 import type { ReportRanges } from "../types/report-aggregates"
 import { variantLinesQuery } from "./variant-lines-query"
-
-const SUPPLY_CATEGORIES = enumValues(EXPENSE_CATEGORY).filter(countsAsSupplies)
 
 function sumCents(column: SQLiteColumn) {
   return sql<number>`coalesce(sum(${column}), 0)`
@@ -74,7 +67,9 @@ export function buildReportQueries(db: Database, ranges: ReportRanges) {
     db
       .select({ amountCents: sumCents(expense.amountCents) })
       .from(expense)
-      .where(and(inArray(expense.category, SUPPLY_CATEGORIES), isNull(expense.deletedAt))),
+      .where(
+        and(inArray(expense.category, [...SUPPLY_EXPENSE_CATEGORIES]), isNull(expense.deletedAt)),
+      ),
   ] as const
   return { period, allTime }
 }

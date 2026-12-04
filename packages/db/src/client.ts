@@ -20,6 +20,7 @@ export {
   inArray,
   isNotNull,
   isNull,
+  lte,
   max,
   type SQL,
   type SQLWrapper,

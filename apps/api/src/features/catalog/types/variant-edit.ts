@@ -22,3 +22,11 @@ export type VariantEditPlan = {
   priceUpserts: PriceUpsert[]
   audits: AuditEntry[]
 }
+
+// What every all-or-nothing variant save is checked against: the variant and its version.
+export type VersionedEdit = { variantId: string; version: number }
+
+export type VariantEditPlanner<Edit extends VersionedEdit> = (
+  current: readonly CurrentVariant[],
+  edits: readonly Edit[],
+) => VariantEditPlan

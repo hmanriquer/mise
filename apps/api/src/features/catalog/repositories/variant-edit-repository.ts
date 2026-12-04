@@ -81,6 +81,10 @@ export function createVariantEditRepository(db: Database) {
       return readVariants(eq(variant.productId, productId))
     },
 
+    readVariantsByIds(variantIds: readonly string[]): Promise<CurrentVariant[]> {
+      return readVariants(inArray(variant.id, [...variantIds]))
+    },
+
     // Every variant, price and audit row of one save in one db.batch().
     async write(edit: VariantEditWrite): Promise<void> {
       const priceRows = edit.priceUpserts.map((price) => ({ ...price, updatedAt: edit.editedAt }))
