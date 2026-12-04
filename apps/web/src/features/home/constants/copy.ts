@@ -1,5 +1,3 @@
-import { CHANNEL, type Channel, PAYMENT_METHOD, type PaymentMethod } from "@workspace/contracts"
-
 const SINGLE_SALE = 1
 
 export const HOME_COPY = {
@@ -38,14 +36,3 @@ export const HOME_COPY = {
     expense: "Registrar gasto",
   },
 } as const
-
-export const CHANNEL_LABELS: Record<Channel, string> = {
-  [CHANNEL.counter]: "Mostrador",
-  [CHANNEL.didiFood]: "DiDi Food",
-}
-
-export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
-  [PAYMENT_METHOD.cash]: "Efectivo",
-  [PAYMENT_METHOD.cardTerminal]: "Terminal propia",
-  [PAYMENT_METHOD.didiFood]: "DiDi Food",
-}

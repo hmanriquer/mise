@@ -1,0 +1,5 @@
+export { DASHBOARD_COPY } from "./constants/copy"
+export { SalesChartProvider } from "./providers/sales-chart-provider"
+export { DashboardSection } from "./sections/dashboard-section"
+export { type DashboardSearch, dashboardSearchSchema } from "./types/dashboard-search"
+export type { SalesChartProps } from "./types/sales-chart"
