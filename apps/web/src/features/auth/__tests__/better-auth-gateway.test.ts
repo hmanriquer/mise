@@ -7,6 +7,7 @@ import type { MiseAuthClient } from "../types/mise-auth-client"
 const HTTP_UNAUTHORIZED = 401
 const HTTP_TOO_MANY_REQUESTS = 429
 const NO_ERROR = { error: null }
+const ADDED_PASSKEY_ID = "pk-1"
 
 function networkDown(): Promise<never> {
   return Promise.reject(new TypeError("Failed to fetch"))
@@ -17,7 +18,7 @@ function fakeClient(overrides: Record<string, unknown>): MiseAuthClient {
   return {
     getSession: vi.fn(async () => ({ data: null, error: null })),
     signIn: { passkey: vi.fn(async () => NO_ERROR), email: vi.fn(async () => NO_ERROR) },
-    passkey: { addPasskey: vi.fn(async () => NO_ERROR) },
+    passkey: { addPasskey: vi.fn(async () => ({ data: { id: ADDED_PASSKEY_ID }, error: null })) },
     signOut: vi.fn(async () => NO_ERROR),
     ...overrides,
   } as unknown as MiseAuthClient
@@ -100,6 +101,7 @@ describe("createBetterAuthGateway", () => {
 
     expect(await createBetterAuthGateway(client).addPasskey("Dispositivo A · Mostrador")).toEqual({
       ok: true,
+      passkeyId: ADDED_PASSKEY_ID,
     })
     expect(client.passkey.addPasskey).toHaveBeenCalledWith({ name: "Dispositivo A · Mostrador" })
     expect(await createBetterAuthGateway(rejected).addPasskey("Tableta")).toEqual({

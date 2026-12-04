@@ -1,7 +1,6 @@
 import { z } from "zod"
 import {
   type AuthGateway,
-  PASSKEY_REGISTRATION_FAILURE,
   SESSION_STATE,
   type SessionCheck,
   SIGN_IN_FAILURE,
@@ -9,6 +8,7 @@ import {
   type SignInResult,
 } from "../types/auth-gateway"
 import type { MiseAuthClient } from "../types/mise-auth-client"
+import { createBetterAuthAccountActions } from "./create-better-auth-account-actions"
 import { type AuthErrorLike, toPasskeyFailure, toPasswordFailure } from "./to-sign-in-failure"
 
 const sessionResponseSchema = z
@@ -59,18 +59,9 @@ export function createBetterAuthGateway(client: MiseAuthClient): AuthGateway {
       toSignInResult(() => client.signIn.passkey({ autoFill: true }), toPasskeyFailure),
     signInWithPassword: (credentials) =>
       toSignInResult(() => client.signIn.email(credentials), toPasswordFailure),
-    async addPasskey(name) {
-      try {
-        const result = await client.passkey.addPasskey({ name })
-        return result?.error
-          ? { ok: false, failure: PASSKEY_REGISTRATION_FAILURE.failed }
-          : { ok: true }
-      } catch {
-        return { ok: false, failure: PASSKEY_REGISTRATION_FAILURE.failed }
-      }
-    },
     async signOut() {
       await client.signOut()
     },
+    ...createBetterAuthAccountActions(client),
   }
 }

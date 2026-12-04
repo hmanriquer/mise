@@ -25,6 +25,16 @@ export function createDexieDeviceStateStore({
         await device.save(record)
         await deviceState.delete(DEVICE_STATE_KEY.folioCounter)
       }),
+    relabelDevice: (label) =>
+      dexie.transaction(READ_WRITE, deviceState, async () => {
+        const current = await device.read()
+        if (current === null) {
+          return null
+        }
+        const relabelled = { ...current, label }
+        await device.save(relabelled)
+        return relabelled
+      }),
     readFolioCounter: () => counter.read(),
     raiseFolioCounter: (businessDate, serverLastSeq) =>
       dexie.transaction(READ_WRITE, deviceState, async () => {

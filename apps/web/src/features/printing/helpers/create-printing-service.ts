@@ -1,13 +1,15 @@
 import { PRINTER_PHASE, type PrinterPhase, type PrinterStatus } from "@/features/shared"
+import { SAMPLE_TICKET_ORDER } from "../constants/sample-ticket"
 import { DEFAULT_TICKET_PROFILE } from "../constants/ticket-profile"
 import type { PrintNotifier } from "../types/print-notifier"
 import { PRINT_OUTCOME, type PrintOutcome } from "../types/print-outcome"
 import type { PrinterAdapter } from "../types/printer-config"
 import type { PrinterTransport } from "../types/printer-transport"
-import type { TicketDocument } from "../types/ticket-document"
+import { TICKET_KIND, type TicketDocument } from "../types/ticket-document"
 import type { TicketOptions, TicketOrder } from "../types/ticket-order"
 import type { LoadTicketProfile, TicketProfile } from "../types/ticket-profile"
 import type { PrinterTransportSelector } from "./printer-transport-selector"
+import { buildSampleTicket } from "./sample-ticket"
 import { selectOrderTickets } from "./select-order-tickets"
 
 export interface PrintingServiceDependencies {
@@ -16,6 +18,8 @@ export interface PrintingServiceDependencies {
   loadProfile: LoadTicketProfile
   // Mirrors the transport's state into the shell's printer chip.
   reportStatus: (status: PrinterStatus) => void
+  // Whether this browser has WebUSB at all (Firefox and Safari do not).
+  webUsbAvailable: boolean
 }
 
 // Printing never blocks or undoes a sale: nothing here rejects into the caller. A failure
@@ -96,6 +100,11 @@ export function createPrintingService(deps: PrintingServiceDependencies) {
       await watch(await deps.selector.current())
       return () => stopWatching()
     },
+    // Ajustes → Impresora: the sample customer ticket, with this business's own texts.
+    async printTestTicket() {
+      const sample = buildSampleTicket(TICKET_KIND.customer, await profileOrDefault())
+      return printTickets(SAMPLE_TICKET_ORDER.folio, [sample])
+    },
     // Pairs the printer; must run from a tap (WebUSB chooser).
     async connectPrinter() {
       mirror(await (await deps.selector.current()).connect())
@@ -104,6 +113,9 @@ export function createPrintingService(deps: PrintingServiceDependencies) {
       await watch(await deps.selector.choose(adapter))
     },
     adapter: () => deps.selector.adapter(),
+    // What this platform uses when nothing is stored.
+    detectedAdapter: () => deps.selector.defaultAdapter,
+    webUsbAvailable: () => deps.webUsbAvailable,
   }
 }
 

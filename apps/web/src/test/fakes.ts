@@ -11,6 +11,7 @@ import type { CatalogDependencies } from "@/features/catalog"
 import type { Clock, NetworkStatusSource } from "@/features/shared"
 
 const OK = { ok: true } as const
+export const FAKE_PASSKEY_ID = "passkey-added-here"
 
 export function buildOwner(overrides: Partial<OwnerProfile> = {}): OwnerProfile {
   return { name: "Dueña Ejemplo", email: "correo@ejemplo.com", ...overrides }
@@ -28,8 +29,12 @@ export function createFakeAuthGateway(overrides: Partial<AuthGateway> = {}): Aut
     canAutofillPasskey: vi.fn(async () => false),
     signInWithPasskeyAutofill: vi.fn(async () => OK),
     signInWithPassword: vi.fn(async () => OK),
-    addPasskey: vi.fn(async () => OK),
+    addPasskey: vi.fn(async () => ({ ok: true, passkeyId: FAKE_PASSKEY_ID }) as const),
     signOut: vi.fn(async () => undefined),
+    listPasskeys: vi.fn(async () => []),
+    renamePasskey: vi.fn(async () => undefined),
+    deletePasskey: vi.fn(async () => undefined),
+    changePassword: vi.fn(async () => OK),
     ...overrides,
   }
 }
