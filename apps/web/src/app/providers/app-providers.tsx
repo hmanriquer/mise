@@ -1,4 +1,4 @@
-import { QueryClientProvider } from "@tanstack/react-query"
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client"
 import { ClientOnly } from "@tanstack/react-router"
 import { type ReactNode, useState } from "react"
 import { AuthProvider } from "@/features/auth"
@@ -11,7 +11,10 @@ function BrowserProviders({ children }: { children: ReactNode }) {
   const [dependencies] = useState(() => createAppDependencies(window))
 
   return (
-    <QueryClientProvider client={dependencies.queryClient}>
+    <PersistQueryClientProvider
+      client={dependencies.queryClient}
+      persistOptions={dependencies.queryPersistence}
+    >
       <AuthProvider value={dependencies.auth}>
         <ApiClientProvider value={dependencies.apiClient}>
           <DeviceStatusProvider stores={dependencies.deviceStatus} network={dependencies.network}>
@@ -25,7 +28,7 @@ function BrowserProviders({ children }: { children: ReactNode }) {
           </DeviceStatusProvider>
         </ApiClientProvider>
       </AuthProvider>
-    </QueryClientProvider>
+    </PersistQueryClientProvider>
   )
 }
 

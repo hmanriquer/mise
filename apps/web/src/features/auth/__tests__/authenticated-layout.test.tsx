@@ -2,13 +2,20 @@ import { screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import { HOME_COPY } from "@/features/home"
-import { createDeviceStatusStores, ROUTES, SHARED_COPY } from "@/features/shared"
+import {
+  createDeviceStatusStores,
+  OFFLINE_PERSISTED_QUERY,
+  ROUTES,
+  SHARED_COPY,
+} from "@/features/shared"
 import { buildOwner, createFakeAuthGateway, createTestDeviceAuthMemory } from "@/test/fakes"
 import { renderApp } from "@/test/render-app"
 import { AUTH_COPY } from "../constants/copy"
 import { SESSION_STATE } from "../types/auth-gateway"
 
 const OWNER = buildOwner()
+const OFFLINE_DATA_KEY = ["dashboard", "summary"]
+const OFFLINE_DATA = { salesCents: 8500 }
 const signedOut = () =>
   createFakeAuthGateway({
     checkSession: vi.fn(async () => ({ state: SESSION_STATE.unauthenticated })),
@@ -82,6 +89,28 @@ describe("AuthenticatedLayout", () => {
     expect(router.state.location.pathname).toBe(ROUTES.login)
     expect(gateway.signOut).toHaveBeenCalledTimes(1)
     expect(memory.readSignedInOwner()).toBeNull()
+  })
+
+  it("drops the business data kept for offline views when signing out", async () => {
+    const { queryClient } = renderApp({
+      initialPath: ROUTES.home,
+      memory: memoryOfSignedInDevice(),
+    })
+    queryClient.setQueryData(OFFLINE_DATA_KEY, OFFLINE_DATA)
+    queryClient
+      .getQueryCache()
+      .find({ queryKey: OFFLINE_DATA_KEY })
+      ?.setOptions({
+        queryKey: OFFLINE_DATA_KEY,
+        ...OFFLINE_PERSISTED_QUERY,
+      })
+    const user = userEvent.setup()
+
+    await user.click(await screen.findByRole("button", { name: AUTH_COPY.account.menuLabel }))
+    await user.click(await screen.findByRole("menuitem", { name: AUTH_COPY.account.signOut }))
+
+    await screen.findByRole("button", { name: AUTH_COPY.passkey.signIn })
+    expect(queryClient.getQueryData(OFFLINE_DATA_KEY)).toBeUndefined()
   })
 })
 

@@ -13,6 +13,7 @@ import {
   salesByChannel,
   salesByPaymentMethod,
 } from "../helpers/report-breakdowns"
+import { compareTotals } from "../helpers/report-changes"
 import { buildTotals, rowsInRange, sumAmounts, sumSales } from "../helpers/report-totals"
 import { rankTopProducts } from "../helpers/top-products"
 import type { ReportRepository } from "../repositories/report-repository"
@@ -49,16 +50,19 @@ export function createReportService({ reports }: ReportServiceDependencies) {
       const aggregates = await reports.loadAggregates({ range, previousRange })
       const lineCosts = summarizeLineCosts(aggregates.currentLines)
       const sales = rowsInRange(aggregates.dailySales, range)
+      const totals = totalsFor(aggregates, range, lineCosts)
+      const previousTotals = totalsFor(
+        aggregates,
+        previousRange,
+        summarizeLineCosts(aggregates.previousLines),
+      )
       return {
         period,
         range,
-        totals: totalsFor(aggregates, range, lineCosts),
+        totals,
         previousRange,
-        previousTotals: totalsFor(
-          aggregates,
-          previousRange,
-          summarizeLineCosts(aggregates.previousLines),
-        ),
+        previousTotals,
+        changes: compareTotals(totals, previousTotals),
         costCoverage: toCostCoverage(lineCosts),
         byChannel: salesByChannel(sales),
         byPaymentMethod: salesByPaymentMethod(sales),
