@@ -15,6 +15,7 @@ import {
   requireSession,
   sessionRoutes,
 } from "./features/auth"
+import { deviceRoutes } from "./features/devices"
 import { healthRoutes } from "./features/health"
 import {
   API_CONTENT_SECURITY_POLICY,
@@ -22,6 +23,7 @@ import {
   databaseMiddleware,
   envMiddleware,
 } from "./features/shared"
+import { syncRoutes } from "./features/sync"
 
 const ANY_SUBPATH = "/*"
 const AUTH_ROUTES = `${AUTH_PATH_PREFIX}${ANY_SUBPATH}`
@@ -41,3 +43,5 @@ app.route("/", healthRoutes)
 app.route(AUTH_PATH_PREFIX, betterAuthRoutes)
 app.route(API_VERSION_PREFIX, bootstrapRoutes)
 app.route(API_VERSION_PREFIX, sessionRoutes)
+app.route(API_VERSION_PREFIX, deviceRoutes)
+app.route(API_VERSION_PREFIX, syncRoutes)
