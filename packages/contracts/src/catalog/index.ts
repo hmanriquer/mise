@@ -1,5 +1,6 @@
 export * from "./catalog-edit-common"
 export * from "./catalog-edit-schemas"
+export * from "./catalog-editor-schema"
 export * from "./catalog-paths"
 export * from "./catalog-schema"
 export * from "./cost-suggestion-schemas"

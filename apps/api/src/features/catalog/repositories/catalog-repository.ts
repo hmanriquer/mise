@@ -1,18 +1,11 @@
-import {
-  and,
-  asc,
-  category,
-  type Database,
-  eq,
-  isNull,
-  optionGroup,
-  optionValue,
-  product,
-  variant,
-  variantOptionValue,
-  variantPrice,
-} from "@workspace/db"
+import { and, asc, category, type Database, eq, isNull, product, variant } from "@workspace/db"
 import type { CatalogRows, CatalogStamp } from "../types/catalog-rows"
+import {
+  selectOptionGroups,
+  selectOptionValues,
+  selectVariantOptionValues,
+  selectVariantPrices,
+} from "./catalog-row-queries"
 import { EMPTY_CATALOG_STAMP, selectCatalogStamp } from "./catalog-stamp-query"
 
 export type CatalogSnapshot = { stamp: CatalogStamp; rows: CatalogRows }
@@ -60,26 +53,8 @@ export function createCatalogRepository(db: Database) {
           .from(product)
           .where(isActiveProduct)
           .orderBy(asc(product.sortOrder), asc(product.id)),
-        db
-          .select({
-            id: optionGroup.id,
-            productId: optionGroup.productId,
-            name: optionGroup.name,
-            sortOrder: optionGroup.sortOrder,
-          })
-          .from(optionGroup)
-          .where(isNull(optionGroup.archivedAt))
-          .orderBy(asc(optionGroup.sortOrder), asc(optionGroup.id)),
-        db
-          .select({
-            id: optionValue.id,
-            optionGroupId: optionValue.optionGroupId,
-            name: optionValue.name,
-            sortOrder: optionValue.sortOrder,
-          })
-          .from(optionValue)
-          .where(isNull(optionValue.archivedAt))
-          .orderBy(asc(optionValue.sortOrder), asc(optionValue.id)),
+        selectOptionGroups(db),
+        selectOptionValues(db),
         db
           .select({
             id: variant.id,
@@ -92,16 +67,8 @@ export function createCatalogRepository(db: Database) {
           .from(variant)
           .where(isActiveVariant)
           .orderBy(asc(variant.sortOrder), asc(variant.id)),
-        db.select().from(variantOptionValue),
-        db
-          .select({
-            variantId: variantPrice.variantId,
-            channel: variantPrice.channel,
-            priceCents: variantPrice.priceCents,
-            isPlaceholder: variantPrice.isPlaceholder,
-          })
-          .from(variantPrice)
-          .orderBy(asc(variantPrice.channel)),
+        selectVariantOptionValues(db),
+        selectVariantPrices(db),
       ])
       return {
         stamp: firstStamp(stamp),
