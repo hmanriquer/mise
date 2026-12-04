@@ -1,8 +1,12 @@
 import { AUDIT_ACTION } from "@workspace/contracts"
 import { describe, expect, it } from "vitest"
+import { auditRows } from "../../shared/__tests__/support/audit-rows"
+import {
+  AUTH_URL,
+  createOwnerClient,
+  type OwnerClient,
+} from "../../shared/__tests__/support/owner-client"
 import { LAST_PASSKEY_CONFIRMATION_REQUIRED } from "../constants/auth-errors"
-import { auditRows } from "./support/audit-rows"
-import { AUTH_URL, createOwnerClient, type OwnerClient } from "./support/owner-client"
 import { newAuthenticator } from "./support/owner-with-passkey"
 import { listPasskeys, registerPasskey } from "./support/passkey-flows"
 

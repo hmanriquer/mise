@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers"
-import { createOwnerClient, type OwnerClient } from "./owner-client"
+import { createOwnerClient, type OwnerClient } from "../../../shared/__tests__/support/owner-client"
 import { registerPasskey } from "./passkey-flows"
 import { createSoftwareAuthenticator, type SoftwareAuthenticator } from "./software-authenticator"
 

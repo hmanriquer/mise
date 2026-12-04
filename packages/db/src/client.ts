@@ -8,4 +8,4 @@ export function createDatabase(d1: D1Database) {
 export type Database = ReturnType<typeof createDatabase>
 
 // Re-exported so apps query through this package's drizzle-orm and never resolve a second copy.
-export { and, count, eq } from "drizzle-orm"
+export { and, count, eq, getTableName } from "drizzle-orm"

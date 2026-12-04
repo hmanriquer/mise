@@ -1,9 +1,9 @@
 import { AUDIT_ACTION } from "@workspace/contracts"
 import { describe, expect, it } from "vitest"
+import { auditRows } from "../../shared/__tests__/support/audit-rows"
+import { AUTH_URL, createOwnerClient, OWNER } from "../../shared/__tests__/support/owner-client"
 import { AUTH_OUTCOME, SIGN_IN_METHOD } from "../constants/auth-audit"
 import { SIGN_IN_RATE_LIMIT } from "../constants/auth-settings"
-import { auditRows } from "./support/audit-rows"
-import { AUTH_URL, createOwnerClient, OWNER } from "./support/owner-client"
 
 const WRONG_PASSWORD = "esta-no-es-la-clave"
 const OTHER_CLIENT_IP = "198.51.100.7"
