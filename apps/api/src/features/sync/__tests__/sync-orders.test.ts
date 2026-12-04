@@ -6,8 +6,13 @@ import {
   SYNC_RESULT,
 } from "@workspace/contracts"
 import { describe, expect, it } from "vitest"
-import { COREANA_QUESO, orderEvent, reseal } from "./support/sync-events"
-import { registerDevice, startSyncSession, storedOrder, syncResults } from "./support/sync-session"
+import { COREANA_QUESO, orderEvent, reseal } from "../../shared/__tests__/support/sync-events"
+import {
+  registerDevice,
+  startSyncSession,
+  storedOrder,
+  syncResults,
+} from "../../shared/__tests__/support/sync-session"
 
 const OLD_PRICE_CENTS = 5000
 const ONE_MINUTE_MS = 60 * 1000

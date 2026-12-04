@@ -1,8 +1,13 @@
 import { AUDIT_ACTION, SYNC_REJECTION_REASON, SYNC_RESULT } from "@workspace/contracts"
 import { describe, expect, it } from "vitest"
 import { auditRows } from "../../shared/__tests__/support/audit-rows"
-import { orderEvent, voidEvent } from "./support/sync-events"
-import { rowCounts, startSyncSession, storedOrder, syncResults } from "./support/sync-session"
+import { orderEvent, voidEvent } from "../../shared/__tests__/support/sync-events"
+import {
+  rowCounts,
+  startSyncSession,
+  storedOrder,
+  syncResults,
+} from "../../shared/__tests__/support/sync-session"
 
 describe("POST /api/v1/sync voids", () => {
   it("rejects a void before its order arrives, accepts it after, and repeats as duplicate", async () => {

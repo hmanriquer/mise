@@ -7,8 +7,12 @@ import {
 } from "@workspace/contracts"
 import { describe, expect, it } from "vitest"
 import type { OwnerClient } from "../../shared/__tests__/support/owner-client"
-import { orderEvent, reseal, voidEvent } from "./support/sync-events"
-import { rowCounts, startSyncSession, syncResults } from "./support/sync-session"
+import { orderEvent, reseal, voidEvent } from "../../shared/__tests__/support/sync-events"
+import {
+  rowCounts,
+  startSyncSession,
+  syncResults,
+} from "../../shared/__tests__/support/sync-session"
 
 const UNKNOWN_DEVICE_ID = "6f1c2a8e-3b1d-4c5e-9f00-1a2b3c4d5e6f"
 

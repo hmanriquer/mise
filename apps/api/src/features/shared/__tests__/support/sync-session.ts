@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers"
 import type { SyncResponse } from "@workspace/contracts"
-import { createOwnerClient, type OwnerClient } from "../../../shared/__tests__/support/owner-client"
-import { seedMenu } from "../../../shared/__tests__/support/seed-menu"
+import { createOwnerClient, type OwnerClient } from "./owner-client"
+import { seedMenu } from "./seed-menu"
 
 export const SYNC_URL = "/api/v1/sync"
 export const DEVICES_URL = "/api/v1/devices"

@@ -1,8 +1,18 @@
 import { AUDIT_ACTION, SYNC_EVENT_TYPE, SYNC_RESULT } from "@workspace/contracts"
 import { describe, expect, it } from "vitest"
 import { auditRows } from "../../shared/__tests__/support/audit-rows"
-import { expenseEvent, orderEvent, reseal, voidEvent } from "./support/sync-events"
-import { rowCounts, startSyncSession, storedOrder, syncResults } from "./support/sync-session"
+import {
+  expenseEvent,
+  orderEvent,
+  reseal,
+  voidEvent,
+} from "../../shared/__tests__/support/sync-events"
+import {
+  rowCounts,
+  startSyncSession,
+  storedOrder,
+  syncResults,
+} from "../../shared/__tests__/support/sync-session"
 
 describe("POST /api/v1/sync idempotency", () => {
   it("accepts a batch once and answers duplicate for the same batch again, adding no rows", async () => {

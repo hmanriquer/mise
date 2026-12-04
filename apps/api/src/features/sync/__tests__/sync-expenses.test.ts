@@ -1,8 +1,12 @@
 import { env } from "cloudflare:workers"
 import { SYNC_REJECTION_REASON, SYNC_RESULT } from "@workspace/contracts"
 import { describe, expect, it } from "vitest"
-import { expenseEvent } from "./support/sync-events"
-import { rowCounts, startSyncSession, syncResults } from "./support/sync-session"
+import { expenseEvent } from "../../shared/__tests__/support/sync-events"
+import {
+  rowCounts,
+  startSyncSession,
+  syncResults,
+} from "../../shared/__tests__/support/sync-session"
 
 type ExpenseRow = {
   device_id: string

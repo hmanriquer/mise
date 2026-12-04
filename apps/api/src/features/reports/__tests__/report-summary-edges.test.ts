@@ -1,8 +1,12 @@
 import { REPORT_PERIOD, toBusinessDate } from "@workspace/contracts"
 import { beforeEach, describe, expect, it } from "vitest"
 import { createOwnerClient } from "../../shared/__tests__/support/owner-client"
+import {
+  fetchSummary,
+  signedInOwner,
+  summaryUrl,
+} from "../../shared/__tests__/support/report-client"
 import { seedMenu } from "../../shared/__tests__/support/seed-menu"
-import { fetchSummary, signedInOwner, summaryUrl } from "./support/report-client"
 import { createSalesFixtures } from "./support/sales-fixtures"
 import { PAPAS_FRANCESA, REFRESCO } from "./support/week-scenario"
 

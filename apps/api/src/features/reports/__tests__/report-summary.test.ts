@@ -1,7 +1,7 @@
 import { CHANNEL, EXPENSE_CATEGORY, PAYMENT_METHOD, REPORT_PERIOD } from "@workspace/contracts"
 import { beforeEach, describe, expect, it } from "vitest"
+import { fetchSummary, signedInOwner } from "../../shared/__tests__/support/report-client"
 import { seedMenu } from "../../shared/__tests__/support/seed-menu"
-import { fetchSummary, signedInOwner } from "./support/report-client"
 import { createSalesFixtures } from "./support/sales-fixtures"
 import { PAPAS_FRANCESA, REFRESCO, SENCILLA_QUESO, seedWeek } from "./support/week-scenario"
 
