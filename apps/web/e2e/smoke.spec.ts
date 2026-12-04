@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 import { HOME_COPY } from "../src/features/home/constants/copy"
 import { SELL_COPY } from "../src/features/selling/constants/copy"
+import { E2E_OWNER } from "./helpers/local-owner"
 
 const HOME_PATH = "/"
 const HEALTH_PATH = "/api/health"
@@ -20,7 +21,10 @@ test.describe("smoke", () => {
   }) => {
     await page.goto(HOME_PATH)
 
-    const heading = page.getByRole("heading", { level: 1, name: HOME_COPY.title })
+    const heading = page.getByRole("heading", {
+      level: 1,
+      name: HOME_COPY.greeting(E2E_OWNER.name),
+    })
     await expect(heading).toBeVisible()
     await expect(heading).toHaveCSS("font-family", HEADING_FONT_PATTERN)
 
@@ -57,7 +61,7 @@ test.describe("smoke", () => {
 
     expect(response.status()).toBe(HTTP_OK)
     const body = await response.text()
-    expect(body).not.toContain(HOME_COPY.subtitle)
+    expect(body).not.toContain(HOME_COPY.newSale)
     expect(body).not.toContain(SELL_COPY.subtitle)
   })
 })

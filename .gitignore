@@ -18,6 +18,8 @@ todos.json
 # playwright
 playwright-report/
 test-results/
+# signed-in session cookies built by the E2E setup project
+apps/web/e2e/.auth/
 
 # turbo
 .turbo

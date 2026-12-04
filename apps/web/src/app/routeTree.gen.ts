@@ -9,13 +9,30 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as EntrarRouteImport } from './routes/entrar'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as PruebaImpresoraRouteImport } from './routes/prueba-impresora'
-import { Route as VenderRouteImport } from './routes/vender'
+import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedAjustesRouteImport } from './routes/_authenticated/ajustes'
+import { Route as AuthenticatedCatalogoRouteImport } from './routes/_authenticated/catalogo'
+import { Route as AuthenticatedGastosRouteImport } from './routes/_authenticated/gastos'
+import { Route as AuthenticatedPedidosRouteImport } from './routes/_authenticated/pedidos'
+import { Route as AuthenticatedTableroRouteImport } from './routes/_authenticated/tablero'
+import { Route as AuthenticatedVenderRouteImport } from './routes/_authenticated/vender'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EntrarRoute = EntrarRouteImport.update({
+  id: '/entrar',
+  path: '/entrar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PruebaImpresoraRoute = PruebaImpresoraRouteImport.update({
@@ -23,49 +40,148 @@ const PruebaImpresoraRoute = PruebaImpresoraRouteImport.update({
   path: '/prueba-impresora',
   getParentRoute: () => rootRouteImport,
 } as any)
-const VenderRoute = VenderRouteImport.update({
+const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedAjustesRoute = AuthenticatedAjustesRouteImport.update({
+  id: '/ajustes',
+  path: '/ajustes',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedCatalogoRoute = AuthenticatedCatalogoRouteImport.update({
+  id: '/catalogo',
+  path: '/catalogo',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedGastosRoute = AuthenticatedGastosRouteImport.update({
+  id: '/gastos',
+  path: '/gastos',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedPedidosRoute = AuthenticatedPedidosRouteImport.update({
+  id: '/pedidos',
+  path: '/pedidos',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedTableroRoute = AuthenticatedTableroRouteImport.update({
+  id: '/tablero',
+  path: '/tablero',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedVenderRoute = AuthenticatedVenderRouteImport.update({
   id: '/vender',
   path: '/vender',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof AuthenticatedIndexRoute
+  '/entrar': typeof EntrarRoute
+  '/login': typeof LoginRoute
   '/prueba-impresora': typeof PruebaImpresoraRoute
-  '/vender': typeof VenderRoute
+  '/ajustes': typeof AuthenticatedAjustesRoute
+  '/catalogo': typeof AuthenticatedCatalogoRoute
+  '/gastos': typeof AuthenticatedGastosRoute
+  '/pedidos': typeof AuthenticatedPedidosRoute
+  '/tablero': typeof AuthenticatedTableroRoute
+  '/vender': typeof AuthenticatedVenderRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/entrar': typeof EntrarRoute
+  '/login': typeof LoginRoute
   '/prueba-impresora': typeof PruebaImpresoraRoute
-  '/vender': typeof VenderRoute
+  '/ajustes': typeof AuthenticatedAjustesRoute
+  '/catalogo': typeof AuthenticatedCatalogoRoute
+  '/gastos': typeof AuthenticatedGastosRoute
+  '/pedidos': typeof AuthenticatedPedidosRoute
+  '/tablero': typeof AuthenticatedTableroRoute
+  '/vender': typeof AuthenticatedVenderRoute
+  '/': typeof AuthenticatedIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/entrar': typeof EntrarRoute
+  '/login': typeof LoginRoute
   '/prueba-impresora': typeof PruebaImpresoraRoute
-  '/vender': typeof VenderRoute
+  '/_authenticated/ajustes': typeof AuthenticatedAjustesRoute
+  '/_authenticated/catalogo': typeof AuthenticatedCatalogoRoute
+  '/_authenticated/gastos': typeof AuthenticatedGastosRoute
+  '/_authenticated/pedidos': typeof AuthenticatedPedidosRoute
+  '/_authenticated/tablero': typeof AuthenticatedTableroRoute
+  '/_authenticated/vender': typeof AuthenticatedVenderRoute
+  '/_authenticated/': typeof AuthenticatedIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/prueba-impresora' | '/vender'
+  fullPaths:
+    | '/'
+    | '/entrar'
+    | '/login'
+    | '/prueba-impresora'
+    | '/ajustes'
+    | '/catalogo'
+    | '/gastos'
+    | '/pedidos'
+    | '/tablero'
+    | '/vender'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/prueba-impresora' | '/vender'
-  id: '__root__' | '/' | '/prueba-impresora' | '/vender'
+  to:
+    | '/entrar'
+    | '/login'
+    | '/prueba-impresora'
+    | '/ajustes'
+    | '/catalogo'
+    | '/gastos'
+    | '/pedidos'
+    | '/tablero'
+    | '/vender'
+    | '/'
+  id:
+    | '__root__'
+    | '/_authenticated'
+    | '/entrar'
+    | '/login'
+    | '/prueba-impresora'
+    | '/_authenticated/ajustes'
+    | '/_authenticated/catalogo'
+    | '/_authenticated/gastos'
+    | '/_authenticated/pedidos'
+    | '/_authenticated/tablero'
+    | '/_authenticated/vender'
+    | '/_authenticated/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
+  EntrarRoute: typeof EntrarRoute
+  LoginRoute: typeof LoginRoute
   PruebaImpresoraRoute: typeof PruebaImpresoraRoute
-  VenderRoute: typeof VenderRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof AuthenticatedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/entrar': {
+      id: '/entrar'
+      path: '/entrar'
+      fullPath: '/entrar'
+      preLoaderRoute: typeof EntrarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/prueba-impresora': {
@@ -75,20 +191,87 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PruebaImpresoraRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/vender': {
-      id: '/vender'
+    '/_authenticated/': {
+      id: '/_authenticated/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/ajustes': {
+      id: '/_authenticated/ajustes'
+      path: '/ajustes'
+      fullPath: '/ajustes'
+      preLoaderRoute: typeof AuthenticatedAjustesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/catalogo': {
+      id: '/_authenticated/catalogo'
+      path: '/catalogo'
+      fullPath: '/catalogo'
+      preLoaderRoute: typeof AuthenticatedCatalogoRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/gastos': {
+      id: '/_authenticated/gastos'
+      path: '/gastos'
+      fullPath: '/gastos'
+      preLoaderRoute: typeof AuthenticatedGastosRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/pedidos': {
+      id: '/_authenticated/pedidos'
+      path: '/pedidos'
+      fullPath: '/pedidos'
+      preLoaderRoute: typeof AuthenticatedPedidosRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/tablero': {
+      id: '/_authenticated/tablero'
+      path: '/tablero'
+      fullPath: '/tablero'
+      preLoaderRoute: typeof AuthenticatedTableroRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/vender': {
+      id: '/_authenticated/vender'
       path: '/vender'
       fullPath: '/vender'
-      preLoaderRoute: typeof VenderRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedVenderRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
   }
 }
 
+interface AuthenticatedRouteChildren {
+  AuthenticatedAjustesRoute: typeof AuthenticatedAjustesRoute
+  AuthenticatedCatalogoRoute: typeof AuthenticatedCatalogoRoute
+  AuthenticatedGastosRoute: typeof AuthenticatedGastosRoute
+  AuthenticatedPedidosRoute: typeof AuthenticatedPedidosRoute
+  AuthenticatedTableroRoute: typeof AuthenticatedTableroRoute
+  AuthenticatedVenderRoute: typeof AuthenticatedVenderRoute
+  AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
+}
+
+const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedAjustesRoute: AuthenticatedAjustesRoute,
+  AuthenticatedCatalogoRoute: AuthenticatedCatalogoRoute,
+  AuthenticatedGastosRoute: AuthenticatedGastosRoute,
+  AuthenticatedPedidosRoute: AuthenticatedPedidosRoute,
+  AuthenticatedTableroRoute: AuthenticatedTableroRoute,
+  AuthenticatedVenderRoute: AuthenticatedVenderRoute,
+  AuthenticatedIndexRoute: AuthenticatedIndexRoute,
+}
+
+const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
+  AuthenticatedRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  AuthenticatedRoute: AuthenticatedRouteWithChildren,
+  EntrarRoute: EntrarRoute,
+  LoginRoute: LoginRoute,
   PruebaImpresoraRoute: PruebaImpresoraRoute,
-  VenderRoute: VenderRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
