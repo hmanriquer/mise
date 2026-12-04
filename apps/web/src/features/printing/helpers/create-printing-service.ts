@@ -7,6 +7,8 @@ import type { PrinterTransport } from "../types/printer-transport"
 import type { TicketDocument } from "../types/ticket-document"
 import type { TicketOptions, TicketOrder } from "../types/ticket-order"
 import type { LoadTicketProfile, TicketProfile } from "../types/ticket-profile"
+import { buildCustomerTicket } from "./build-customer-ticket"
+import { buildKitchenTicket } from "./build-kitchen-ticket"
 import type { PrinterTransportSelector } from "./printer-transport-selector"
 import { selectOrderTickets } from "./select-order-tickets"
 
@@ -90,6 +92,14 @@ export function createPrintingService(deps: PrintingServiceDependencies) {
     async printOrderTickets(order: TicketOrder, options: TicketOptions = {}) {
       const docs = selectOrderTickets(order, await profileOrDefault(), options)
       return printTickets(order.folio, docs)
+    },
+    // Pedidos (#13) reprints one ticket on request, whatever the profile prints after a sale.
+    async printKitchenTicket(order: TicketOrder, options: TicketOptions = {}) {
+      return printTickets(order.folio, [buildKitchenTicket(order, options)])
+    },
+    async printCustomerTicket(order: TicketOrder, options: TicketOptions = {}) {
+      const profile = await profileOrDefault()
+      return printTickets(order.folio, [buildCustomerTicket(order, profile, options)])
     },
     // Starts mirroring the printer state (plug/unplug) into the chip. Returns stop.
     async start() {

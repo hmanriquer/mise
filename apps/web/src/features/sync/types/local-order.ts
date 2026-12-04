@@ -1,4 +1,9 @@
-import { businessDateSchema, orderCreatedEventSchema, uuidV7Schema } from "@workspace/contracts"
+import {
+  businessDateSchema,
+  orderCreatedEventSchema,
+  orderVoidedEventSchema,
+  uuidV7Schema,
+} from "@workspace/contracts"
 import { z } from "zod"
 import { attentionSchema } from "./outbox-entry"
 
@@ -24,6 +29,8 @@ export const localOrderSchema = z.object({
   order: orderCreatedEventSchema,
   sync: localOrderSyncSchema,
   voidedAt: z.number().int().nonnegative().nullable(),
+  // Set with voidedAt; rows saved before Pedidos (#13) have none.
+  voidReason: orderVoidedEventSchema.shape.reason.nullable().default(null),
 })
 
 export type LocalOrder = z.infer<typeof localOrderSchema>

@@ -58,6 +58,7 @@ function pendingLocalOrder(event: OrderCreatedEvent, folio: string): LocalOrder 
     order: event,
     sync,
     voidedAt: null,
+    voidReason: null,
   }
 }
 

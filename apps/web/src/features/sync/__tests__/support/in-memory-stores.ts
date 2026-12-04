@@ -28,7 +28,9 @@ export function createInMemoryStores(device: DeviceRecord | null = null) {
         return
       }
       const order = orderRows.get(event.orderId)
-      if (order) orderRows.set(order.id, { ...order, voidedAt: event.voidedAt })
+      if (order) {
+        orderRows.set(order.id, { ...order, voidedAt: event.voidedAt, voidReason: event.reason })
+      }
     },
     async addExpense(entry) {
       outboxRows.set(entry.id, entry)
