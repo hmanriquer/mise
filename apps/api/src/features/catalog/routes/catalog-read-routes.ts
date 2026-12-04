@@ -11,7 +11,7 @@ import { matchesIfNoneMatch, toStrongEtag } from "../helpers/etag"
 import { catalogServiceFrom } from "../providers/catalog-service-provider"
 
 // A device that already holds the current catalog gets a 304 for the cost of one small query.
-export const catalogRoutes = new Hono<AppEnv>().get(CATALOG_PATH, async (c) => {
+export const catalogReadRoutes = new Hono<AppEnv>().get(CATALOG_PATH, async (c) => {
   const service = catalogServiceFrom(c.var)
   c.header(CACHE_CONTROL_HEADER, CATALOG_CACHE_CONTROL)
   const ifNoneMatch = c.req.header(IF_NONE_MATCH_HEADER)
