@@ -143,6 +143,16 @@ describe("GET /api/v1/reports/summary for the week of 2026-11-18", () => {
     })
   })
 
+  it("compares each KPI with the previous week", async () => {
+    const summary = await weekSummary()
+
+    expect(summary.changes.salesCents).toEqual({ delta: 9500, pct: 158 })
+    expect(summary.changes.estimatedCostCents).toEqual({ delta: 5000, pct: null })
+    expect(summary.changes.estimatedMarginCents).toEqual({ delta: null, pct: null })
+    expect(summary.changes.cashFlowCents).toEqual({ delta: -12_700, pct: -1270 })
+    expect(summary.changes.averageTicketCents).toEqual({ delta: -833, pct: -14 })
+  })
+
   // Supplies and packaging ever bought ($182 + $48 + $50) minus the cost of everything sold
   // ever ($30 + 2 × $20); utilities, the deleted expense and the voided order stay out.
   it("computes the all-time supplies balance", async () => {
