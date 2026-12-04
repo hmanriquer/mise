@@ -1,6 +1,7 @@
 export * from "./order-math"
 export * from "./order-rules"
 export * from "./payload-hash"
+export * from "./seal-sync-event"
 export * from "./sync-constants"
 export * from "./sync-enums"
 export * from "./sync-event-schemas"
