@@ -1,3 +1,4 @@
+export { LineQuantityStepper } from "./components/cart-panel/line-quantity-stepper"
 export { SELL_COPY } from "./constants/copy"
 export { createEmptyCart } from "./helpers/cart-transitions"
 export { lineLabel } from "./helpers/line-label"

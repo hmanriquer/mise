@@ -1,5 +1,5 @@
-// The `business_profile` fields the tickets use. The settings API (#19) supplies it; until then
-// the app prints with DEFAULT_TICKET_PROFILE, which matches the seed.
+// The `business_profile` fields the tickets use, from GET /settings/profile. A device that never
+// fetched it prints with DEFAULT_TICKET_PROFILE, which matches the seed.
 export interface TicketProfile {
   name: string
   tagline: string | null

@@ -3,11 +3,11 @@ import {
   createPrintingService,
   type PrintingServiceDependencies,
 } from "../../helpers/create-printing-service"
-import { createInMemoryPrinterConfigStore } from "../../helpers/in-memory-printer-config-store"
 import { createPrinterTransportSelector } from "../../helpers/printer-transport-selector"
 import type { PrintNotifier } from "../../types/print-notifier"
 import { PRINTER_ADAPTER } from "../../types/printer-config"
 import type { PrinterTransport } from "../../types/printer-transport"
+import { createInMemoryPrinterConfigStore } from "./in-memory-printer-config-store"
 import { buildProfile } from "./ticket-fixtures"
 
 interface ServiceHarnessOptions {

@@ -2,9 +2,9 @@ import {
   type PrinterConfig,
   type PrinterConfigStore,
   printerConfigSchema,
-} from "../types/printer-config"
+} from "../../types/printer-config"
 
-// Keeps the choice for the session only; the Dexie-backed store replaces it in the app.
+// Keeps the choice in memory, for tests; the app stores it in Dexie (`printerConfig`).
 export function createInMemoryPrinterConfigStore(
   initial: PrinterConfig | null = null,
 ): PrinterConfigStore {
