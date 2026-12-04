@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { D1_MAX_BOUND_PARAMETERS } from "../constants/sync-settings"
+import { D1_MAX_BOUND_PARAMETERS } from "../constants/d1-limits"
 import { chunkRows } from "../helpers/chunk-rows"
 
 const ORDER_COLUMNS = 20
