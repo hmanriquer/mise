@@ -135,6 +135,8 @@ test.describe("checkout", () => {
       .getByRole("button", { name: CHECKOUT_COPY.channels[CHANNEL.didiFood].confirm })
       .click()
     await expect(shownFolio(page)).toHaveText(second)
+    // The open dialog hides the status chip from the accessibility tree.
+    await startNewOrder(page)
 
     await waitForEmptyOutbox(page)
     expect(await readOrderByFolio(page, first)).toMatchObject({
