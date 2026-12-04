@@ -22,6 +22,8 @@ export function ProductBrowserSection({ catalog }: ProductBrowserSectionProps) {
   const tabs = useMemo(() => buildCategoryTabs(catalog), [catalog])
   const [selectedTab, setSelectedTab] = useState<string>(ALL_CATEGORIES_TAB)
   const [pickerProduct, setPickerProduct] = useState<ChannelProduct | null>(null)
+  // A category the other channel does not sell falls back to "Todas".
+  const activeTab = tabs.some((tab) => tab.value === selectedTab) ? selectedTab : ALL_CATEGORIES_TAB
 
   const handleProductSelect = (product: ChannelProduct) => {
     if (needsPicker(product)) {
@@ -42,7 +44,7 @@ export function ProductBrowserSection({ catalog }: ProductBrowserSectionProps) {
     <>
       <CategoryTabs
         tabs={tabs}
-        value={selectedTab}
+        value={activeTab}
         onValueChange={setSelectedTab}
         renderShortcut={isPc ? (key) => <ShortcutKbd shortcutKey={key} /> : undefined}
         renderPanel={(tab) => (
