@@ -2,7 +2,6 @@ import { ORDER_STATUS, type OrderStatus } from "@workspace/contracts"
 import {
   and,
   between,
-  count,
   type Database,
   desc,
   eq,
@@ -11,15 +10,10 @@ import {
   order,
   type SQL,
   type SQLiteColumn,
+  sql,
 } from "@workspace/db"
 import type { PageWindow } from "../../shared"
 import type { OrderListFilters } from "../types/order-rows"
-
-const STATUS_CONDITION: Record<OrderStatus, SQL | undefined> = {
-  [ORDER_STATUS.active]: isNull(order.voidedAt),
-  [ORDER_STATUS.voided]: isNotNull(order.voidedAt),
-  [ORDER_STATUS.all]: undefined,
-}
 
 export const ORDER_SUMMARY_COLUMNS = {
   id: order.id,
@@ -39,24 +33,49 @@ function optionalEquals(column: SQLiteColumn, value: string | undefined): SQL | 
 
 // The business_date range reads order_business_date_id_idx; every other filter only narrows the
 // rows that range already found.
-function matching(filters: OrderListFilters): SQL | undefined {
+function inRange(filters: OrderListFilters): SQL | undefined {
   return and(
     between(order.businessDate, filters.from, filters.to),
     optionalEquals(order.channel, filters.channel),
     optionalEquals(order.paymentMethod, filters.paymentMethod),
-    STATUS_CONDITION[filters.status],
   )
 }
 
+function countWhere(condition: SQL) {
+  return sql<number>`coalesce(sum(case when ${condition} then 1 else 0 end), 0)`
+}
+
+function sumCentsWhere(condition: SQL) {
+  return sql<number>`coalesce(sum(case when ${condition} then ${order.totalCents} else 0 end), 0)`
+}
+
+const LIVE = isNull(order.voidedAt)
+const VOIDED = isNotNull(order.voidedAt)
+
+const STATUS_CONDITION: Record<OrderStatus, SQL | undefined> = {
+  [ORDER_STATUS.active]: LIVE,
+  [ORDER_STATUS.voided]: VOIDED,
+  [ORDER_STATUS.all]: undefined,
+}
+
+// The totals row also gives the page count of every status filter, so no separate count runs.
 // Newest sale first; the id breaks ties so pages never overlap.
 export function buildOrderListQueries(db: Database, filters: OrderListFilters, window: PageWindow) {
-  const where = matching(filters)
+  const range = inRange(filters)
   return [
-    db.select({ totalItems: count() }).from(order).where(where),
+    db
+      .select({
+        orderCount: countWhere(LIVE),
+        salesCents: sumCentsWhere(LIVE),
+        voidedCount: countWhere(VOIDED),
+        voidedCents: sumCentsWhere(VOIDED),
+      })
+      .from(order)
+      .where(range),
     db
       .select(ORDER_SUMMARY_COLUMNS)
       .from(order)
-      .where(where)
+      .where(and(range, STATUS_CONDITION[filters.status]))
       .orderBy(desc(order.soldAt), desc(order.id))
       .limit(window.limit)
       .offset(window.offset),
