@@ -4,7 +4,6 @@ import {
   type Database,
   eq,
   expense,
-  getTableColumns,
   inArray,
   isNull,
   order,
@@ -13,17 +12,13 @@ import {
   type SQLiteTable,
   sql,
 } from "@workspace/db"
-import { chunkRows } from "../helpers/chunk-rows"
+import { chunkTableRows } from "../../shared"
 import type { SyncWritePlan } from "../types/sync-rows"
-
-function columnCount(table: SQLiteTable): number {
-  return Object.keys(getTableColumns(table)).length
-}
 
 export function createSyncWriteRepository(db: Database) {
   // ON CONFLICT DO NOTHING keeps a retry that races another request from failing the batch.
   function insertAll<T extends SQLiteTable>(table: T, rows: T["$inferInsert"][]) {
-    return chunkRows(rows, columnCount(table)).map((chunk) =>
+    return chunkTableRows(table, rows).map((chunk) =>
       db.insert(table).values(chunk).onConflictDoNothing(),
     )
   }

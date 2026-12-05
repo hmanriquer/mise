@@ -8,6 +8,3 @@ export const ENTITY_TYPE_BY_EVENT: Record<SyncEventType, string> = {
 }
 
 export const ORDER_ENTITY_TYPE = ENTITY_TYPE_BY_EVENT[SYNC_EVENT_TYPE.orderCreated]
-
-// D1 binds at most 100 parameters per statement; multi-row inserts are split to fit.
-export const D1_MAX_BOUND_PARAMETERS = 100
