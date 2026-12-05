@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
+import { findBulkOutEndpoint } from "../../helpers/find-bulk-out-endpoint"
 import { describeUsbDevice } from "../helpers/describe-usb-device"
-import { findBulkOutEndpoint } from "../helpers/find-bulk-out-endpoint"
 
 const VENDOR_CLASS = 0xff
 const PRINTER_CLASS = 7

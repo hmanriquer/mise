@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react"
+import { USB_REQUEST_ALL_DEVICES } from "../../constants/usb"
+import { isChooserCancelled } from "../../helpers/is-chooser-cancelled"
+import { sendToUsbPrinter } from "../../helpers/send-to-usb-printer"
 import { PRINTING_SPIKE_COPY } from "../constants/copy"
-import { USB_REQUEST_ALL_DEVICES } from "../constants/usb"
 import { describeUsbDevice } from "../helpers/describe-usb-device"
-import { sendToUsbPrinter } from "../helpers/send-to-usb-printer"
-import { isChooserCancelled, toErrorDetail } from "../helpers/to-error-detail"
+import { toErrorDetail } from "../helpers/to-error-detail"
 import type { Clock, LogSpikeEvent } from "../types/spike-log"
 
 const EVENTS = PRINTING_SPIKE_COPY.events

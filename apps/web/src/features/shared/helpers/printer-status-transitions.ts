@@ -9,3 +9,11 @@ export function printerBecameReady(): PrinterStatus {
 export function printerBecameUnavailable(): PrinterStatus {
   return { phase: PRINTER_PHASE.unavailable }
 }
+
+export function printerNeedsReconnect(): PrinterStatus {
+  return { phase: PRINTER_PHASE.needsReconnect }
+}
+
+export function printerShowedDialog(): PrinterStatus {
+  return { phase: PRINTER_PHASE.printDialogShown }
+}

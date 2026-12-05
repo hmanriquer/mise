@@ -6,7 +6,12 @@ import {
   deviceRegistered,
   INITIAL_DEVICE_IDENTITY,
 } from "../helpers/device-identity"
-import { INITIAL_PRINTER_STATUS, printerBecameReady } from "../helpers/printer-status-transitions"
+import {
+  INITIAL_PRINTER_STATUS,
+  printerBecameReady,
+  printerNeedsReconnect,
+  printerShowedDialog,
+} from "../helpers/printer-status-transitions"
 import {
   INITIAL_SYNC_STATUS,
   queueChanged,
@@ -59,6 +64,11 @@ describe("status labels", () => {
   it("starts with no printer and reports it ready once paired", () => {
     expect(describePrinterStatus(INITIAL_PRINTER_STATUS)).toBe(SHARED_COPY.printer.unavailable)
     expect(describePrinterStatus(printerBecameReady())).toBe(SHARED_COPY.printer.ready)
+  })
+
+  it("asks to reconnect after a failure and flags a print dialog", () => {
+    expect(describePrinterStatus(printerNeedsReconnect())).toBe(SHARED_COPY.printer.needsReconnect)
+    expect(describePrinterStatus(printerShowedDialog())).toBe(SHARED_COPY.printer.printDialogShown)
   })
 
   it("describes the device for the footer and the passkey name", () => {
