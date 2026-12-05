@@ -17,6 +17,7 @@ import {
 } from "./features/auth"
 import { catalogRoutes } from "./features/catalog"
 import { healthRoutes } from "./features/health"
+import { reportRoutes } from "./features/reports"
 import {
   API_CONTENT_SECURITY_POLICY,
   type AppEnv,
@@ -43,3 +44,4 @@ app.route(AUTH_PATH_PREFIX, betterAuthRoutes)
 app.route(API_VERSION_PREFIX, bootstrapRoutes)
 app.route(API_VERSION_PREFIX, sessionRoutes)
 app.route(API_VERSION_PREFIX, catalogRoutes)
+app.route(API_VERSION_PREFIX, reportRoutes)
