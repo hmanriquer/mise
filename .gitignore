@@ -24,3 +24,6 @@ test-results/
 
 # typescript
 *.tsbuildinfo
+
+# Agent git worktrees (local only)
+.claude/worktrees/

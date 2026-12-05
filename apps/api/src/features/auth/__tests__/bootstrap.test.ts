@@ -1,8 +1,8 @@
 import { AUDIT_ACTION } from "@workspace/contracts"
 import { describe, expect, it } from "vitest"
 import { ERROR_CODES } from "../../shared"
-import { allAuditText, auditRows } from "./support/audit-rows"
-import { createOwnerClient, OWNER } from "./support/owner-client"
+import { allAuditText, auditRows } from "../../shared/__tests__/support/audit-rows"
+import { createOwnerClient, OWNER } from "../../shared/__tests__/support/owner-client"
 
 const WRONG_TOKEN = "not-the-bootstrap-token-0123456789abcdef"
 

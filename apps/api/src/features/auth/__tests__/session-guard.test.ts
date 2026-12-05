@@ -1,8 +1,8 @@
 import { AUDIT_ACTION } from "@workspace/contracts"
 import { describe, expect, it } from "vitest"
+import { auditRows } from "../../shared/__tests__/support/audit-rows"
+import { createOwnerClient, REVOKE_ALL_URL } from "../../shared/__tests__/support/owner-client"
 import { SESSION_EXPIRES_IN_SECONDS } from "../constants/auth-settings"
-import { auditRows } from "./support/audit-rows"
-import { createOwnerClient, REVOKE_ALL_URL } from "./support/owner-client"
 
 const FOREIGN_ORIGIN = "https://evil.example"
 const FORM_TYPE = "application/x-www-form-urlencoded"

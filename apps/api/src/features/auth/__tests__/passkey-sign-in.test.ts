@@ -1,7 +1,7 @@
 import { AUDIT_ACTION } from "@workspace/contracts"
 import { describe, expect, it } from "vitest"
+import { auditRows } from "../../shared/__tests__/support/audit-rows"
 import { AUTH_OUTCOME, SIGN_IN_METHOD } from "../constants/auth-audit"
-import { auditRows } from "./support/audit-rows"
 import { ownerWithPasskey } from "./support/owner-with-passkey"
 import { signInWithPasskey } from "./support/passkey-flows"
 

@@ -15,6 +15,7 @@ import {
   requireSession,
   sessionRoutes,
 } from "./features/auth"
+import { catalogRoutes } from "./features/catalog"
 import { healthRoutes } from "./features/health"
 import {
   API_CONTENT_SECURITY_POLICY,
@@ -41,3 +42,4 @@ app.route("/", healthRoutes)
 app.route(AUTH_PATH_PREFIX, betterAuthRoutes)
 app.route(API_VERSION_PREFIX, bootstrapRoutes)
 app.route(API_VERSION_PREFIX, sessionRoutes)
+app.route(API_VERSION_PREFIX, catalogRoutes)

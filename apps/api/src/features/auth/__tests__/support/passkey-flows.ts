@@ -1,4 +1,4 @@
-import { AUTH_URL, type OwnerClient } from "./owner-client"
+import { AUTH_URL, type OwnerClient } from "../../../shared/__tests__/support/owner-client"
 import type { AssertionOverrides, SoftwareAuthenticator } from "./software-authenticator"
 
 type ChallengeOptions = { challenge: string }

@@ -1,5 +1,6 @@
 export * from "./api/paths"
 export * from "./auth"
+export * from "./catalog"
 export * from "./enums"
 export * from "./health/health-schema"
 export * from "./money/money"
