@@ -106,4 +106,41 @@ describe("API device gateway", () => {
 
     expect(await createApiDeviceGateway(api).current("device-a")).toEqual({ outcome })
   })
+
+  it("claims a device by id and returns its letter and today's last folio", async () => {
+    const claimed = { id: "device-a", code: "A", label: "Mostrador", maxFolioSeqToday: 41 }
+    const { api, fetch } = apiAnswering(() => json(claimed))
+
+    const result = await createApiDeviceGateway(api).claim("device-a")
+
+    expect(result).toEqual({ outcome: DEVICE_OUTCOME.claimed, device: claimed })
+    const request = fetch.mock.calls[0]?.[0]
+    expect(request?.method).toBe("POST")
+    expect(new URL(request?.url ?? "").pathname).toBe("/api/v1/devices/device-a/claim")
+  })
+
+  it.each([
+    [HTTP_STATUS.notFound, { error: DEVICE_ERROR.notFound }, DEVICE_OUTCOME.notFound],
+    [HTTP_STATUS.forbidden, { error: DEVICE_ERROR.revoked }, DEVICE_OUTCOME.revoked],
+    [HTTP_STATUS.forbidden, { error: "csrf" }, DEVICE_OUTCOME.failed],
+    [HTTP_OK, { code: "A" }, DEVICE_OUTCOME.failed],
+  ])("maps a claim answered HTTP %i %o to %s", async (status, body, outcome) => {
+    const { api } = apiAnswering(() => json(body, status))
+
+    expect(await createApiDeviceGateway(api).claim("device-a")).toEqual({ outcome })
+  })
+
+  it("lists the owner's devices", async () => {
+    const device = {
+      id: "device-a",
+      code: "A",
+      label: "Mostrador",
+      createdAt: 1,
+      lastSeenAt: null,
+      revokedAt: null,
+    }
+    const { api } = apiAnswering(() => json({ devices: [device] }))
+
+    expect(await createApiDeviceGateway(api).list()).toEqual([device])
+  })
 })

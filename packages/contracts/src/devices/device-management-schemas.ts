@@ -1,8 +1,14 @@
 import { z } from "zod"
-import { DEVICES_PATH, deviceCodeSchema, registerDeviceRequestSchema } from "./device-schemas"
+import {
+  currentDeviceResponseSchema,
+  DEVICES_PATH,
+  deviceCodeSchema,
+  registerDeviceRequestSchema,
+} from "./device-schemas"
 
 const PATH_SEPARATOR = "/"
 const REVOKE_SEGMENT = "revoke"
+const CLAIM_SEGMENT = "claim"
 
 export const DEVICE_ID_PARAM = "id"
 
@@ -17,6 +23,13 @@ export function revokeDevicePath<Id extends string>(
   deviceId: Id,
 ): `${DevicePath<Id>}${typeof PATH_SEPARATOR}${typeof REVOKE_SEGMENT}` {
   return `${devicePath(deviceId)}${PATH_SEPARATOR}${REVOKE_SEGMENT}`
+}
+
+// A browser that lost its storage takes back an active device's letter and folios.
+export function claimDevicePath<Id extends string>(
+  deviceId: Id,
+): `${DevicePath<Id>}${typeof PATH_SEPARATOR}${typeof CLAIM_SEGMENT}` {
+  return `${devicePath(deviceId)}${PATH_SEPARATOR}${CLAIM_SEGMENT}`
 }
 
 const epochMsSchema = z.number().int().nonnegative()
@@ -41,3 +54,11 @@ export type DeviceListResponse = z.infer<typeof deviceListResponseSchema>
 export const updateDeviceRequestSchema = registerDeviceRequestSchema
 
 export type UpdateDeviceRequest = z.infer<typeof updateDeviceRequestSchema>
+
+// The claiming browser stores this as its own device and starts at maxFolioSeqToday + 1.
+export const claimDeviceResponseSchema = currentDeviceResponseSchema.extend({
+  id: z.string().min(1),
+  label: z.string().min(1),
+})
+
+export type ClaimDeviceResponse = z.infer<typeof claimDeviceResponseSchema>

@@ -10,11 +10,14 @@ import { SYNC_COPY } from "../src/features/shared/constants/sync-copy"
 import {
   addMockCart,
   cart,
+  checkoutDialog as dialog,
   listTodaysOrders,
   openSellOnline,
   readOrderByFolio,
   readOutbox,
   SELL_PATH,
+  shownFolio,
+  waitForEmptyOutbox,
 } from "./helpers/checkout"
 import { waitForServiceWorkerControl } from "./helpers/service-worker"
 
@@ -26,14 +29,6 @@ const DIDI_FOLIO = "45821"
 // Every test sells from the suite's one device, whose folios form one sequence per day: run in
 // parallel, two tests would take the same folio. The other specs record no sales.
 test.describe.configure({ mode: "serial" })
-
-function dialog(page: Page) {
-  return page.getByRole("dialog")
-}
-
-function shownFolio(page: Page) {
-  return dialog(page).getByRole("status", { name: CHECKOUT_COPY.done.folioLabel })
-}
 
 async function chargeCash100(page: Page) {
   await cart(page)
@@ -55,11 +50,6 @@ async function startNewOrder(page: Page) {
   await dialog(page).getByRole("button", { name: CHECKOUT_COPY.done.newOrder }).click()
   await expect(dialog(page)).toBeHidden()
   await expect(cart(page).getByText(SELL_COPY.cart.empty)).toBeVisible()
-}
-
-async function waitForEmptyOutbox(page: Page) {
-  await expect.poll(() => readOutbox(page)).toEqual([])
-  await expect(page.getByRole("button", { name: SYNC_COPY.synced })).toBeVisible()
 }
 
 test.describe("checkout", () => {

@@ -1,6 +1,11 @@
-import { toBusinessDate } from "@workspace/contracts"
+import { type DeviceSummary, toBusinessDate } from "@workspace/contracts"
 import type { Clock, DeviceIdentityStore, SyncStatusStore } from "@/features/shared"
-import { DEVICE_OUTCOME, type DeviceGateway, type RegisterDeviceResult } from "../types/gateways"
+import {
+  type ClaimDeviceResult,
+  DEVICE_OUTCOME,
+  type DeviceGateway,
+  type RegisterDeviceResult,
+} from "../types/gateways"
 import type { DeviceStateStore } from "../types/stores"
 
 export interface DeviceRegistryDependencies {
@@ -34,6 +39,23 @@ export function createDeviceRegistry({
       if (result.outcome === DEVICE_OUTCOME.registered) {
         await store.saveDevice({ ...result.device, label })
         identity.getState().registered(result.device.code, label)
+      }
+      return result
+    },
+
+    // The devices a browser that lost its storage can take back.
+    async listActive(): Promise<DeviceSummary[]> {
+      return (await gateway.list()).filter((device) => device.revokedAt === null)
+    },
+
+    // Takes back an active device's letter: the next folio is the server's last today + 1.
+    async claim(deviceId: string): Promise<ClaimDeviceResult> {
+      const result = await gateway.claim(deviceId)
+      if (result.outcome === DEVICE_OUTCOME.claimed) {
+        const { maxFolioSeqToday, ...device } = result.device
+        await store.saveDevice(device)
+        await store.raiseFolioCounter(toBusinessDate(clock.now()), maxFolioSeqToday)
+        identity.getState().registered(device.code, device.label)
       }
       return result
     },

@@ -19,6 +19,8 @@ export const AUDIT_ACTION = {
   deviceRegistered: "device.registered",
   deviceUpdated: "device.updated",
   deviceRevoked: "device.revoked",
+  // A browser that lost its storage took back this active device's letter.
+  deviceReclaimed: "device.reclaimed",
 } as const
 
 export const auditActionSchema = z.enum(AUDIT_ACTION)

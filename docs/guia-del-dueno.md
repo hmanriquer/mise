@@ -71,7 +71,7 @@ Haz esto una vez en la PC y una vez en la tablet.
 
 1. Abre Mise y toca «Usar contraseña».
 2. Escribe tu «Correo» y tu «Contraseña» y toca «Entrar».
-3. Aparece «Registra este dispositivo». En «Nombre del dispositivo» escribe un nombre que reconozcas, por ejemplo `PC` o `Tableta`, y toca «Guardar». Mira la [sección 5](#5-nombre-y-letra-de-cada-dispositivo).
+3. Aparece «Registra este dispositivo». En «Nombre del dispositivo» escribe un nombre que reconozcas, por ejemplo `PC` o `Tableta`, y toca «Registrar como nuevo dispositivo». Mira la [sección 5](#5-nombre-y-letra-de-cada-dispositivo).
 4. Aparece «Registra una passkey en este dispositivo». Toca «Registrar» y confirma con tu huella, tu rostro o el PIN del dispositivo.
 
 ![Registrar una passkey](guia/02-registrar-passkey.png)
@@ -105,6 +105,7 @@ Cada dispositivo recibe una **letra** propia al registrarse: el primero es A, el
 
 - Para cambiar el nombre: **Ajustes → Dispositivos → «Renombrar»** y «Guardar nombre». La letra no cambia.
 - Si dejas de usar un dispositivo: **Ajustes → Dispositivos → «Desactivar»**. Ese dispositivo ya no sincroniza; lo que tenga en cola se queda guardado en él.
+- Si se borraron los datos del navegador o reinstalaste Mise en el **mismo** dispositivo, al entrar otra vez aparece «Registra este dispositivo» con la opción «Usar como dispositivo A · PC» (con su letra y su nombre). Tócala para **retomar su letra**: los folios siguen después del último que tiene el servidor, por ejemplo A-043 si el último fue A-042. Hazlo solo si ningún otro dispositivo está vendiendo con esa letra; si los dos venden con la misma letra, se repiten folios. Si es un dispositivo nuevo, toca «Registrar como nuevo dispositivo» y recibe una letra propia.
 
 ## 6. Conectar la impresora
 
