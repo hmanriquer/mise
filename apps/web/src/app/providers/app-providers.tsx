@@ -5,6 +5,7 @@ import { AuthProvider } from "@/features/auth"
 import { CatalogProvider } from "@/features/catalog"
 import { HomeDataSourceProvider } from "@/features/home"
 import { PrintingProvider } from "@/features/printing"
+import { CartProvider } from "@/features/selling"
 import { ApiClientProvider, DeviceStatusProvider, ShellLayoutProvider } from "@/features/shared"
 import { SyncProvider } from "@/features/sync"
 import { createAppDependencies } from "./create-app-dependencies"
@@ -25,7 +26,7 @@ function BrowserProviders({ children }: { children: ReactNode }) {
                 <ShellLayoutProvider value={dependencies.shellLayout}>
                   <PrintingProvider value={dependencies.printing}>
                     <HomeDataSourceProvider value={dependencies.homeData}>
-                      {children}
+                      <CartProvider value={dependencies.cart}>{children}</CartProvider>
                     </HomeDataSourceProvider>
                   </PrintingProvider>
                 </ShellLayoutProvider>

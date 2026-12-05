@@ -62,6 +62,6 @@ test.describe("smoke", () => {
     expect(response.status()).toBe(HTTP_OK)
     const body = await response.text()
     expect(body).not.toContain(HOME_COPY.newSale)
-    expect(body).not.toContain(SELL_COPY.subtitle)
+    expect(body).not.toContain(SELL_COPY.cart.empty)
   })
 })

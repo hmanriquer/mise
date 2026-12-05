@@ -1,3 +1,4 @@
+import type { CatalogResponse } from "@workspace/contracts"
 import { vi } from "vitest"
 import {
   type AuthGateway,
@@ -6,6 +7,7 @@ import {
   type OwnerProfile,
   type SessionCheck,
 } from "@/features/auth"
+import type { CatalogDependencies } from "@/features/catalog"
 import type { Clock, NetworkStatusSource } from "@/features/shared"
 
 const OK = { ok: true } as const
@@ -60,4 +62,20 @@ export function createFakeNetwork(online: boolean): NetworkStatusSource {
 
 export function fixedClock(epochMs: number): Clock {
   return { now: () => epochMs }
+}
+
+const STORED_CATALOG_ETAG = '"stored"'
+
+// A device that already stored `catalog` and is offline, so selling reads only the snapshot.
+export function createStoredCatalog(catalog: CatalogResponse | null): CatalogDependencies {
+  const snapshot = catalog === null ? null : { etag: STORED_CATALOG_ETAG, catalog }
+  return {
+    store: { read: async () => snapshot, save: async () => undefined },
+    gateway: {
+      fetch: async () => {
+        throw new Error("An offline device never fetches the catalog")
+      },
+    },
+    network: createFakeNetwork(false),
+  }
 }
