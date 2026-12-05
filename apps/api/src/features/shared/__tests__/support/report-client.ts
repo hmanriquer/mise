@@ -7,7 +7,7 @@ import {
   reportSummarySchema,
 } from "@workspace/contracts"
 import { expect } from "vitest"
-import { createOwnerClient, type OwnerClient } from "../../../shared/__tests__/support/owner-client"
+import { createOwnerClient, type OwnerClient } from "./owner-client"
 
 export const SUMMARY_URL = `${API_PATH_PREFIX}${API_VERSION_PREFIX}${REPORT_SUMMARY_PATH}`
 

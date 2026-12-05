@@ -1,8 +1,5 @@
 import { env } from "cloudflare:workers"
 import { CHANNEL, type DateRange, PAYMENT_METHOD } from "@workspace/contracts"
-import { buildReportQueries } from "../../repositories/report-queries"
-import type { ReportRanges } from "../../types/report-aggregates"
-import { testDatabase } from "./sales-database"
 
 const BULK_HASH = "bulk"
 const BULK_SOLD_AT_MS = Date.parse("2026-11-01T18:00:00.000Z")
@@ -50,21 +47,4 @@ export async function insertBulkOrders(
     ),
     env.DB.prepare(INSERT_LINES_SQL).bind(BULK_HASH, range.from, range.to),
   ])
-}
-
-type ReportQuery = { toSQL(): { sql: string; params: unknown[] } }
-
-async function rowsReadBy(queries: readonly ReportQuery[]): Promise<number> {
-  const statements = queries.map((query) => {
-    const { sql, params } = query.toSQL()
-    return env.DB.prepare(sql).bind(...params)
-  })
-  const results = await env.DB.batch(statements)
-  return results.reduce((sum, result) => sum + result.meta.rows_read, 0)
-}
-
-// Runs the exact statements of the report batch through D1 and adds up their rows_read.
-export async function reportRowsRead(ranges: ReportRanges) {
-  const { period, allTime } = buildReportQueries(testDatabase(), ranges)
-  return { period: await rowsReadBy(period), allTime: await rowsReadBy(allTime) }
 }
