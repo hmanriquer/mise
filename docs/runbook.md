@@ -137,6 +137,10 @@ From another device, in Ajustes:
 3. Dispositivos → "Desactivar" the lost device. Its next sync fails with "Este dispositivo fue desactivado".
 4. If the password may be known, change it in Seguridad → "Cambiar contraseña" (closes the other sessions).
 
+### Cleared or reinstalled device
+
+Clearing the browser's site data (or reinstalling the PWA) on a device wipes its IndexedDB: the device identity, its folio counter and anything still in the outbox. Make sure it shows "Sincronizado" first. After signing in again, "Registra este dispositivo" lists the active devices: "Usar como dispositivo A · PC" takes back that letter (`POST /api/v1/devices/{id}/claim`, audited as `device.reclaimed`) and the next folio is `max(local, server's last folio today) + 1`. Only do it when no other device is selling with that letter, or folios repeat. A revoked device cannot be taken back; "Registrar como nuevo dispositivo" gives the next free letter instead.
+
 ### CPU budget and error 1102
 
 Workers Free allows 10 ms CPU per request. Passkey verification fits. The scrypt password hash takes roughly 70–170 ms, so a password sign-in can overrun the budget and fail with **error 1102** ("Worker exceeded resource limits"). That is accepted because password sign-ins are rare. **Never weaken the hash parameters to fit.** If it fails, the owner tries again or uses a passkey.
@@ -248,7 +252,7 @@ Passkeys are bound to the rpID; cookies, IndexedDB (the outbox and the device id
 2. **Point auth at the new domain.** Attach `espadas.lat` to `mise-web` as a Custom Domain (dashboard: Workers & Pages → `mise-web` → Settings → Domains & Routes; the zone must be on the same Cloudflare account). Then `gh variable set MISE_WEB_URL --body "https://espadas.lat"` and re-run Deploy, which sets `AUTH_ORIGIN=https://espadas.lat` and `AUTH_RP_ID=espadas.lat`. The smoke test now checks the new origin. **(To verify** on the real account.)
 3. **Re-pair the printer over WebUSB on Android** (Ajustes → Impresora → "Conectar impresora" on the new origin) and, on Windows, replace the kiosk shortcut with the one Ajustes → Impresora shows on the new origin.
 4. **Reinstall the PWA on each device** from the new address (owner guide, section 2), and uninstall the old one once step 1 is confirmed.
-5. **Sign in with the recovery password and register new passkeys** on each device ("Usar contraseña", then "Registrar"). The old passkeys belong to the old rpID and cannot sign in here. Each device also registers again ("Registra este dispositivo") and gets a **new letter**, so folios change prefix.
-6. **Delete the old passkeys** in Ajustes → Seguridad → "Revocar", and deactivate the old devices in Ajustes → Dispositivos → "Desactivar".
+5. **Sign in with the recovery password and register new passkeys** on each device ("Usar contraseña", then "Registrar"). The old passkeys belong to the old rpID and cannot sign in here. Each device also starts with no identity ("Registra este dispositivo"): pick "Usar como dispositivo A · …" to take back its old letter, so folios keep their prefix and continue after the server's last one of today. "Registrar como nuevo dispositivo" instead gives it a new letter.
+6. **Delete the old passkeys** in Ajustes → Seguridad → "Revocar", and deactivate any old device that was not taken back in Ajustes → Dispositivos → "Desactivar".
 
 The new origin means new cookies, permissions and passkeys: the old `workers.dev` URL stops working for sign-in once `AUTH_ORIGIN` changes.

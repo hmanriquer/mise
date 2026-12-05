@@ -9,8 +9,12 @@ function tab(name: string) {
 }
 
 describe("Vender keyboard on PC", () => {
-  it("opens a category with its number key", async () => {
+  it("opens a category with its number key, announced without a visible badge", async () => {
     const { user } = await renderSell()
+    expect(await screen.findByRole("tab", { name: "Papas" })).toBeVisible()
+    expect(tab(SELL_COPY.categories.all)).toHaveAttribute("aria-keyshortcuts", "1")
+    expect(tab("Papas")).toHaveAttribute("aria-keyshortcuts", "3")
+    expect(tab("Papas")).toHaveTextContent(/^Papas$/)
 
     await user.keyboard("3")
 
@@ -56,5 +60,6 @@ describe("Vender keyboard on PC", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
     await user.keyboard("3")
     expect(tab(SELL_COPY.categories.all)).toHaveAttribute("aria-selected", "true")
+    expect(tab("Papas")).not.toHaveAttribute("aria-keyshortcuts")
   })
 })

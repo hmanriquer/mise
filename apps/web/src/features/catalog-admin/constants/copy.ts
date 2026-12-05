@@ -59,8 +59,8 @@ export const CATALOG_ADMIN_COPY = {
     didiPlaceholderTitle: "Precios de ejemplo",
     didiPlaceholderBody: (count: number) =>
       count === ONE
-        ? "Es igual a Mostrador. Al guardar, queda confirmado."
-        : `Son iguales a Mostrador. Al guardar, los ${count} quedan confirmados.`,
+        ? "Es igual a Mostrador. Solo queda confirmado si escribes el precio real; si es el mismo, escríbelo de nuevo."
+        : `Los ${count} son iguales a Mostrador. Solo se confirman los precios que escribas; si alguno es el mismo, escríbelo de nuevo.`,
     noVariant: "—",
     invalidForm:
       "Revisa los campos marcados: el nombre no puede quedar vacío y los montos van como 45.00.",

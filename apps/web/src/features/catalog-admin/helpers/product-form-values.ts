@@ -1,8 +1,6 @@
 import { type CatalogEditorProduct, type CatalogEditorVariant, CHANNEL } from "@workspace/contracts"
-import { PRICE_GRID_KIND } from "../types/price-grid"
 import type { ProductFormValues, VariantCells } from "../types/product-form"
 import { toMoneyInput } from "./money-input"
-import { buildPriceGrid } from "./price-grid"
 
 const REVISION_SEPARATOR = ":"
 
@@ -22,8 +20,7 @@ export function toProductFormValues(product: CatalogEditorProduct): ProductFormV
     name: product.name,
     categoryId: product.categoryId,
     isActive: product.isActive,
-    // A simple product shows its DiDi Food price next to the others, so it is always seen.
-    confirmDidiPrices: buildPriceGrid(product).kind === PRICE_GRID_KIND.single,
+    typedDidiPrices: [],
     counter: byVariant((variant) => toMoneyInput(variant.prices[CHANNEL.counter])),
     didiFood: byVariant((variant) => toMoneyInput(variant.prices[CHANNEL.didiFood])),
     cost: byVariant((variant) => toMoneyInput(variant.estimatedCostCents)),
@@ -39,4 +36,9 @@ export function cellsOf(values: ProductFormValues, variantId: string): VariantCe
     return null
   }
   return { counter, didiFood, cost }
+}
+
+// Typing in a DiDi Food cell, even the same amount again, is what confirms an example price.
+export function withTypedDidiPrice(typed: readonly string[], variantId: string): string[] {
+  return typed.includes(variantId) ? [...typed] : [...typed, variantId]
 }

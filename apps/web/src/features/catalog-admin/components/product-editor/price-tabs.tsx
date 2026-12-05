@@ -26,15 +26,7 @@ interface PriceTabsProps {
 // Mostrador / DiDi Food / Costo estimado, each a grid over every variant: one save sends all.
 export function PriceTabs({ form, grid, placeholderCount }: PriceTabsProps) {
   return (
-    <Tabs
-      defaultValue={PRICE_FIELD.counter}
-      className="gap-3"
-      onValueChange={(value) => {
-        if (value === PRICE_FIELD.didiFood) {
-          form.setFieldValue("confirmDidiPrices", true)
-        }
-      }}
-    >
+    <Tabs defaultValue={PRICE_FIELD.counter} className="gap-3">
       <TabsList className="min-h-11 w-full">
         {TABS.map((tab) => (
           <TabsTrigger key={tab.field} value={tab.field} className="min-h-10 flex-1">

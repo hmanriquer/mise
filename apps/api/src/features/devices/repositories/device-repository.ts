@@ -1,5 +1,5 @@
 import { and, auditLog, type Database, device, eq, isNull, max, order } from "@workspace/db"
-import type { AuditLogRow } from "../../shared"
+import { type AuditLogRow, insertAuditLogAfterChange } from "../../shared"
 
 export type DeviceRow = typeof device.$inferInsert
 
@@ -20,7 +20,7 @@ export function createDeviceRepository(db: Database) {
 
     async findById(id: string) {
       const [row] = await db
-        .select({ code: device.code, revokedAt: device.revokedAt })
+        .select({ code: device.code, label: device.label, revokedAt: device.revokedAt })
         .from(device)
         .where(eq(device.id, id))
       return row
@@ -32,6 +32,19 @@ export function createDeviceRepository(db: Database) {
         .from(order)
         .where(and(eq(order.deviceId, deviceId), eq(order.businessDate, businessDate)))
       return row?.maxFolioSeq ?? null
+    },
+
+    // Only an active device can be claimed; its audit entry lands only if it still was.
+    async claimWithAudit(id: string, seenAt: number, audit: AuditLogRow): Promise<boolean> {
+      const [claimed] = await db.batch([
+        db
+          .update(device)
+          .set({ lastSeenAt: seenAt })
+          .where(and(eq(device.id, id), isNull(device.revokedAt)))
+          .returning({ id: device.id }),
+        insertAuditLogAfterChange(db, audit),
+      ])
+      return claimed.length > 0
     },
 
     async markSeen(id: string, seenAt: number): Promise<void> {

@@ -14,7 +14,7 @@ export {
 } from "./helpers/create-sync-dependencies"
 export type { LocalTicket } from "./helpers/to-local-ticket"
 export { type SyncDependencies, SyncProvider, useOutbox } from "./providers/sync-provider"
-export { useRelabelLocalDevice } from "./queries/device-mutations"
+export { useRelabelLocalDevice } from "./queries/device-queries"
 export { OfflineSyncSection } from "./sections/offline-sync-section"
 export type { EnqueuedOrder, ExpenseDraft, OrderDraft, VoidDraft } from "./types/drafts"
 export { LOCAL_ORDER_SYNC_STATE, type LocalOrder } from "./types/local-order"

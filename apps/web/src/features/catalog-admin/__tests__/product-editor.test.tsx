@@ -45,29 +45,70 @@ async function openBanderilla() {
 }
 
 describe("product editor", () => {
-  it("confirms all 20 DiDi Food prices of the Banderilla in one save", async () => {
+  it("confirms only the DiDi Food prices the owner typed, even one equal to Mostrador", async () => {
     const { writes } = renderCatalog({ respond: serveEditors([buildEditor()]) })
     const { user, sheet } = await openBanderilla()
 
     await user.click(sheet.getByRole("tab", { name: TABS.didi }))
     expect(sheet.getByText(COPY.editor.didiPlaceholderBody(BANDERILLA_VARIANTS))).toBeVisible()
-    const cell = sheet.getByRole("textbox", { name: `${TABS.didi} Coreana · Queso` })
-    await user.clear(cell)
-    await user.type(cell, "60")
+    const changed = sheet.getByRole("textbox", { name: `${TABS.didi} Coreana · Queso` })
+    await user.clear(changed)
+    await user.type(changed, "60")
+    const retyped = sheet.getByRole("textbox", { name: `${TABS.didi} Sencilla · Queso` })
+    await user.clear(retyped)
+    await user.type(retyped, "40.00")
     await user.click(sheet.getByRole("button", { name: COPY.editor.save }))
 
     await expect.poll(() => writes().length).toBe(1)
     const [bulk] = writes()
-    const { variants } = (bulk?.body ?? { variants: [] }) as { variants: VariantEdit[] }
     expect(bulk?.path).toBe(BULK_PATH)
-    expect(variants).toHaveLength(BANDERILLA_VARIANTS)
-    expect(variants).toContainEqual({
-      variantId: variantIdOf("Coreana", "Queso"),
-      version: 1,
-      [CHANNEL.didiFood]: toCents(60),
+    expect(bulk?.body).toEqual({
+      variants: [
+        {
+          variantId: variantIdOf("Sencilla", "Queso"),
+          version: 1,
+          [CHANNEL.didiFood]: toCents(40),
+        },
+        { variantId: variantIdOf("Coreana", "Queso"), version: 1, [CHANNEL.didiFood]: toCents(60) },
+      ],
     })
     expect(await screen.findByText(COPY.editor.saved)).toBeVisible()
     expect(screen.queryByRole("dialog", { name: "Banderilla" })).not.toBeInTheDocument()
+  })
+
+  it("keeps the example DiDi Food prices when the owner only looked at them", async () => {
+    const { writes } = renderCatalog({ respond: serveEditors([buildEditor()]) })
+    const { user, sheet } = await openBanderilla()
+
+    await user.click(sheet.getByRole("tab", { name: TABS.didi }))
+    await user.click(sheet.getByRole("tab", { name: TABS.counter }))
+    const cell = sheet.getByRole("textbox", { name: `${TABS.counter} Coreana · Queso` })
+    await user.clear(cell)
+    await user.type(cell, "58")
+    await user.click(sheet.getByRole("button", { name: COPY.editor.save }))
+
+    await expect.poll(() => writes().length).toBe(1)
+    expect(writes()[0]?.body).toEqual({
+      variants: [
+        { variantId: variantIdOf("Coreana", "Queso"), version: 1, [CHANNEL.counter]: toCents(58) },
+      ],
+    })
+  })
+
+  it("keeps a simple product's example DiDi Food price unless the owner types it", async () => {
+    const { writes } = renderCatalog({ respond: serveEditors([buildEditor()]) })
+    const user = userEvent.setup()
+    await user.click(
+      await screen.findByRole("button", { name: COPY.table.edit("Papas a la francesa") }),
+    )
+    const sheet = within(await screen.findByRole("dialog", { name: "Papas a la francesa" }))
+
+    expect(sheet.getByText(COPY.editor.didiPlaceholderBody(1))).toBeVisible()
+    await user.click(sheet.getByRole("switch", { name: COPY.editor.active }))
+    await user.click(sheet.getByRole("button", { name: COPY.editor.save }))
+
+    await expect.poll(() => writes().length).toBe(1)
+    expect(writes()[0]?.body).toEqual({ version: 1, isActive: false })
   })
 
   it("reloads the latest version with the conflict alert when another device saved first", async () => {

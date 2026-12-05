@@ -1,4 +1,10 @@
-import type { EnumValue, SyncEvent, SyncEventResult } from "@workspace/contracts"
+import type {
+  ClaimDeviceResponse,
+  DeviceSummary,
+  EnumValue,
+  SyncEvent,
+  SyncEventResult,
+} from "@workspace/contracts"
 import type { DeviceRecord } from "./device-state"
 
 export const SYNC_SEND_OUTCOME = {
@@ -21,6 +27,7 @@ export interface SyncGateway {
 
 export const DEVICE_OUTCOME = {
   registered: "registered",
+  claimed: "claimed",
   found: "found",
   notFound: "not_found",
   revoked: "revoked",
@@ -41,7 +48,17 @@ export type CurrentDeviceResult =
   | { outcome: typeof DEVICE_OUTCOME.revoked }
   | { outcome: typeof DEVICE_OUTCOME.failed }
 
+export type ClaimDeviceResult =
+  | { outcome: typeof DEVICE_OUTCOME.claimed; device: ClaimDeviceResponse }
+  | { outcome: typeof DEVICE_OUTCOME.notFound }
+  | { outcome: typeof DEVICE_OUTCOME.revoked }
+  | { outcome: typeof DEVICE_OUTCOME.failed }
+
 export interface DeviceGateway {
   register(label: string): Promise<RegisterDeviceResult>
   current(deviceId: string): Promise<CurrentDeviceResult>
+  // Takes back an active device's letter after this browser lost its storage.
+  claim(deviceId: string): Promise<ClaimDeviceResult>
+  // Every device the owner registered; rejects when the server can't be reached.
+  list(): Promise<DeviceSummary[]>
 }

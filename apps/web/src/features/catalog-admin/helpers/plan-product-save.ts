@@ -22,12 +22,14 @@ function didiPrice(
   variant: CatalogEditorVariant,
   values: ProductFormValues,
 ): number | undefined {
-  const isPlaceholder = variant.placeholderPrices.includes(CHANNEL.didiFood)
-  if (values.confirmDidiPrices && isPlaceholder) {
-    // Sending the price, even unchanged, is what confirms it as the real one.
-    return parseMoneyInput(cells.didiFood) ?? undefined
+  if (!variant.placeholderPrices.includes(CHANNEL.didiFood)) {
+    return changedPrice(cells.didiFood, variant.prices[CHANNEL.didiFood])
   }
-  return changedPrice(cells.didiFood, variant.prices[CHANNEL.didiFood])
+  // An example price stays one until the owner types it; sending it, even unchanged, confirms it.
+  if (!values.typedDidiPrices.includes(variant.id)) {
+    return undefined
+  }
+  return parseMoneyInput(cells.didiFood) ?? undefined
 }
 
 function changedCost(typed: string, stored: number | null): number | null | undefined {

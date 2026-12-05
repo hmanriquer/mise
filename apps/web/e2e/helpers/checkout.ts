@@ -15,7 +15,9 @@ import {
   toBusinessDate,
   toCents,
 } from "@workspace/contracts"
+import { CHECKOUT_COPY } from "../../src/features/checkout/constants/copy"
 import { SELL_COPY } from "../../src/features/selling/constants/copy"
+import { SYNC_COPY } from "../../src/features/shared/constants/sync-copy"
 import { MISE_DATABASE_NAME } from "../../src/features/sync/constants/database"
 
 const API_BASE = `${API_PATH_PREFIX}${API_VERSION_PREFIX}`
@@ -50,6 +52,15 @@ export async function openSellOnline(page: Page): Promise<CurrentDeviceResponse>
   const device = currentDeviceResponseSchema.parse(await (await reconciled).json())
   await expect(productTile(page, "Banderilla")).toBeVisible()
   return device
+}
+
+export function checkoutDialog(page: Page) {
+  return page.getByRole("dialog")
+}
+
+// The folio the checkout's done step shows for the sale it just recorded.
+export function shownFolio(page: Page) {
+  return checkoutDialog(page).getByRole("status", { name: CHECKOUT_COPY.done.folioLabel })
 }
 
 export interface StoredOutboxEntry {
@@ -99,4 +110,9 @@ export async function readOrderByFolio(page: Page, folio: string): Promise<Order
   expect(matches).toHaveLength(1)
   const [summary] = matches
   return orderDetailSchema.parse(await getJson(page, orderPath(summary?.id ?? "")))
+}
+
+export async function waitForEmptyOutbox(page: Page) {
+  await expect.poll(() => readOutbox(page)).toEqual([])
+  await expect(page.getByRole("button", { name: SYNC_COPY.synced })).toBeVisible()
 }

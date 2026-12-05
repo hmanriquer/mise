@@ -1,23 +1,43 @@
 import { DEVICE_PHASE, SYNC_PHASE, useDeviceIdentity, useSyncStatus } from "@/features/shared"
-import { DeviceLabelDialog } from "../components/device-label-dialog"
-import { describeRegistrationFailure } from "../helpers/describe-registration-failure"
-import { useRegisterDevice } from "../queries/device-mutations"
+import { DeviceRegistrationDialog } from "../components/device-registration-dialog"
+import {
+  describeClaimFailure,
+  describeRegistrationFailure,
+} from "../helpers/describe-registration-failure"
+import { useActiveDevices, useClaimDevice, useRegisterDevice } from "../queries/device-queries"
 
-// First signed-in start on a device with nothing stored: it asks for a label and registers.
-// Registering needs the server, so the dialog waits for a connection.
+const NO_DEVICES = [] as const
+
+// A signed-in start on a device with nothing stored: it registers as a new device or, after its
+// storage was cleared, takes back its old letter. Both need the server, so the dialog waits for
+// a connection.
 export function DeviceRegistrationSection() {
   const identity = useDeviceIdentity()
   const syncStatus = useSyncStatus()
-  const register = useRegisterDevice()
   const open =
     identity.phase === DEVICE_PHASE.unregistered && syncStatus.phase !== SYNC_PHASE.offline
+  const register = useRegisterDevice()
+  const claim = useClaimDevice()
+  const activeDevices = useActiveDevices(open)
 
   return (
-    <DeviceLabelDialog
+    <DeviceRegistrationDialog
       open={open}
-      saving={register.isPending}
-      failure={describeRegistrationFailure(register.data, register.error)}
-      onSubmit={(label) => register.mutate(label)}
+      devices={activeDevices.data ?? NO_DEVICES}
+      registering={register.isPending}
+      claimingId={claim.isPending ? (claim.variables ?? null) : null}
+      failure={
+        describeClaimFailure(claim.data, claim.error) ??
+        describeRegistrationFailure(register.data, register.error)
+      }
+      onRegister={(label) => {
+        claim.reset()
+        register.mutate(label)
+      }}
+      onClaim={(deviceId) => {
+        register.reset()
+        claim.mutate(deviceId)
+      }}
     />
   )
 }

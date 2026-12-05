@@ -1,3 +1,5 @@
+import { PRICE_FIELD } from "../../constants/catalog-admin-settings"
+import { withTypedDidiPrice } from "../../helpers/product-form-values"
 import type { PriceField } from "../../types/product-form"
 import { MoneyInput } from "../money-input"
 import type { ProductFormApi } from "./use-product-form"
@@ -23,7 +25,12 @@ export function MoneyCell({ form, variantId, field, label, id }: MoneyCellProps)
           label={id === undefined ? label : undefined}
           value={cell.state.value}
           invalid={cell.state.meta.errors.length > NO_ERRORS}
-          onChange={cell.handleChange}
+          onChange={(text) => {
+            cell.handleChange(text)
+            if (field === PRICE_FIELD.didiFood) {
+              form.setFieldValue("typedDidiPrices", (typed) => withTypedDidiPrice(typed, variantId))
+            }
+          }}
           onBlur={cell.handleBlur}
         />
       )}

@@ -21,8 +21,8 @@ export const productFormSchema = z.object({
   name: catalogNameSchema,
   categoryId: catalogIdSchema,
   isActive: z.boolean(),
-  // True once the owner has seen the DiDi Food prices: saving then confirms every example one.
-  confirmDidiPrices: z.boolean(),
+  // Variants whose DiDi Food price the owner typed: only those example prices get confirmed.
+  typedDidiPrices: z.array(catalogIdSchema),
   counter: byVariant(requiredMoneyInputSchema),
   didiFood: byVariant(requiredMoneyInputSchema),
   cost: byVariant(optionalMoneyInputSchema),
