@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest"
 import { detectPrinterAdapter } from "../helpers/detect-printer-adapter"
-import { createInMemoryPrinterConfigStore } from "../helpers/in-memory-printer-config-store"
 import { createPrinterTransportSelector } from "../helpers/printer-transport-selector"
 import { PRINTER_ADAPTER, type PrinterConfigStore } from "../types/printer-config"
+import { createInMemoryPrinterConfigStore } from "./support/in-memory-printer-config-store"
 import { createKioskHarness, createWebUsbHarness } from "./support/transport-harnesses"
 
 const ANDROID_CHROME_UA =

@@ -7,6 +7,7 @@ import {
   createApiCatalogGateway,
 } from "@/features/catalog"
 import { HOME_QUERY_KEYS } from "@/features/home"
+import { type PrinterConfigStore, printerConfigSchema } from "@/features/printing"
 import { type DeviceStatusStores, type NetworkStatusSource, systemClock } from "@/features/shared"
 import {
   createBrowserFocusSource,
@@ -30,10 +31,11 @@ export interface OfflineDependencies {
   sync: SyncDependencies
   catalog: CatalogDependencies
   localTickets: LocalTicketSource
+  printerConfig: PrinterConfigStore
 }
 
-// The one place that opens IndexedDB through Dexie: the outbox, local orders, device state
-// and catalog snapshot all live in it.
+// The one place that opens IndexedDB through Dexie: the outbox, local orders, device state,
+// catalog snapshot and printer choice all live in it.
 export function createOfflineDependencies({
   target,
   api,
@@ -64,5 +66,14 @@ export function createOfflineDependencies({
     gateway: createApiCatalogGateway(api),
     network,
   }
-  return { sync, catalog, localTickets }
+  const printerRecord = createDexieRecordStore(
+    database.printerConfig,
+    SINGLE_RECORD_KEY,
+    printerConfigSchema,
+  )
+  const printerConfig: PrinterConfigStore = {
+    load: () => printerRecord.read(),
+    save: (config) => printerRecord.save(config),
+  }
+  return { sync, catalog, localTickets, printerConfig }
 }

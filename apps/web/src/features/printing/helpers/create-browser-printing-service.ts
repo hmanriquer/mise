@@ -14,7 +14,7 @@ import { createWebUsbTransport } from "./web-usb-transport"
 export interface BrowserPrintingDependencies {
   configStore: PrinterConfigStore
   reportStatus: (status: PrinterStatus) => void
-  // The settings API (#19) will supply the real profile; until then, the seeded one.
+  // The business profile from the settings API; the seeded one when left out.
   loadProfile?: LoadTicketProfile
 }
 

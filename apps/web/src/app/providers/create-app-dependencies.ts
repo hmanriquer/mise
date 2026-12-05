@@ -12,8 +12,8 @@ import {
 import type { CatalogDependencies } from "@/features/catalog"
 import { createApiHomeDataSource, type HomeDataSource } from "@/features/home"
 import {
+  createApiTicketProfileLoader,
   createBrowserPrintingService,
-  createInMemoryPrinterConfigStore,
   type PrintingService,
 } from "@/features/printing"
 import { type CartStore, createCartStore } from "@/features/selling"
@@ -82,10 +82,10 @@ export function createAppDependencies(target: Window): AppDependencies {
       localTickets: offline.localTickets,
     }),
     deviceStatus,
-    // The printer choice moves to Dexie (`printerConfig`) when checkout (#11) wires it.
     printing: createBrowserPrintingService(target, {
-      configStore: createInMemoryPrinterConfigStore(),
+      configStore: offline.printerConfig,
       reportStatus: (status) => deviceStatus.printer.getState().statusChanged(status),
+      loadProfile: createApiTicketProfileLoader({ api: apiClient, queryClient }),
     }),
     network,
     shellLayout: detectShellLayout(target),

@@ -9,9 +9,9 @@ export {
   createBrowserPrintingService,
 } from "./helpers/create-browser-printing-service"
 export type { PrintingService } from "./helpers/create-printing-service"
-export { createInMemoryPrinterConfigStore } from "./helpers/in-memory-printer-config-store"
 export { selectOrderTickets, toTicketOrder } from "./helpers/select-order-tickets"
 export { PrintingProvider, usePrinting } from "./providers/printing-provider"
+export { createApiTicketProfileLoader } from "./queries/ticket-profile-query"
 export { PrintingSpikePage } from "./spike/sections/printing-spike-page"
 export { PRINT_OUTCOME, type PrintOutcome } from "./types/print-outcome"
 export {
