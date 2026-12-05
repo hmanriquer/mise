@@ -1,5 +1,5 @@
 import { z } from "zod"
-import type { EnumValue } from "./enum-values"
+import { type EnumValue, enumValues } from "./enum-values"
 
 export const EXPENSE_CATEGORY = {
   supplies: "supplies",
@@ -22,3 +22,7 @@ const SUPPLY_CATEGORIES: ReadonlySet<ExpenseCategory> = new Set([
 export function countsAsSupplies(category: ExpenseCategory): boolean {
   return SUPPLY_CATEGORIES.has(category)
 }
+
+// The categories a supply-spend query filters on.
+export const SUPPLY_EXPENSE_CATEGORIES: readonly ExpenseCategory[] =
+  enumValues(EXPENSE_CATEGORY).filter(countsAsSupplies)

@@ -1,4 +1,6 @@
 import type {
+  AcceptCostSuggestionsRequest,
+  AcceptCostSuggestionsResponse,
   BulkVariantEditRequest,
   BulkVariantEditResponse,
   CatalogWriteResponse,
@@ -9,10 +11,11 @@ import type {
 import { buildAuditLogRow, type IdGenerator } from "../../shared"
 import { EDIT_OUTCOME } from "../constants/catalog-edit"
 import { nextVersion, notFound, saved, stale } from "../helpers/edit-results"
+import { planSuggestedCosts } from "../helpers/plan-suggested-costs"
 import { findStaleVariantIds, planVariantEdits } from "../helpers/plan-variant-edits"
 import type { VariantEditRepository } from "../repositories/variant-edit-repository"
 import type { EditClock, EditResult } from "../types/edit-result"
-import type { CurrentVariant } from "../types/variant-edit"
+import type { CurrentVariant, VariantEditPlanner, VersionedEdit } from "../types/variant-edit"
 
 type VariantEditDependencies = {
   variants: VariantEditRepository
@@ -28,9 +31,10 @@ export function createVariantEditService({
   idGenerator,
 }: VariantEditDependencies) {
   // All or nothing: one missing variant or stale version, and nothing is written.
-  async function apply(
+  async function apply<Edit extends VersionedEdit>(
     current: readonly CurrentVariant[],
-    edits: readonly VariantEdit[],
+    edits: readonly Edit[],
+    plan: VariantEditPlanner<Edit>,
   ): Promise<EditResult<SavedVariants>> {
     const currentIds = new Set(current.map((variant) => variant.id))
     if (edits.some((edit) => !currentIds.has(edit.variantId))) {
@@ -40,10 +44,10 @@ export function createVariantEditService({
     if (staleIds.length > 0) {
       return stale(staleIds)
     }
-    const { audits, ...plan } = planVariantEdits(current, edits)
+    const { audits, ...writes } = plan(current, edits)
     const editedAt = await editClock.now()
     await variants.write({
-      ...plan,
+      ...writes,
       editedAt,
       auditRows: audits.map((entry) =>
         buildAuditLogRow(entry, { id: idGenerator.next(), occurredAt: editedAt }),
@@ -56,7 +60,7 @@ export function createVariantEditService({
     variantId: string,
     edit: VariantEdit,
   ): Promise<EditResult<CatalogWriteResponse>> {
-    const result = await apply(await variants.readVariant(variantId), [edit])
+    const result = await apply(await variants.readVariant(variantId), [edit], planVariantEdits)
     if (result.outcome !== EDIT_OUTCOME.saved) {
       return result
     }
@@ -80,7 +84,17 @@ export function createVariantEditService({
       productId: string,
       request: BulkVariantEditRequest,
     ): Promise<EditResult<BulkVariantEditResponse>> {
-      const result = await apply(await variants.readProductVariants(productId), request.variants)
+      const current = await variants.readProductVariants(productId)
+      const result = await apply(current, request.variants, planVariantEdits)
+      return result.outcome === EDIT_OUTCOME.saved ? saved({ variants: result.value }) : result
+    },
+
+    // Suggested costs the owner selected (#18), across products, in one db.batch().
+    async acceptSuggestedCosts(
+      request: AcceptCostSuggestionsRequest,
+    ): Promise<EditResult<AcceptCostSuggestionsResponse>> {
+      const current = await variants.readVariantsByIds(request.items.map((item) => item.variantId))
+      const result = await apply(current, request.items, planSuggestedCosts)
       return result.outcome === EDIT_OUTCOME.saved ? saved({ variants: result.value }) : result
     },
   }
