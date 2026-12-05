@@ -128,5 +128,19 @@ export function describeOfflineStoresContract(name: string, create: () => Offlin
       expect(await deviceState.readFolioCounter()).toBeNull()
       expect(await deviceState.readDevice()).toEqual({ ...DEVICE, id: "device-b", code: "B" })
     })
+
+    it("renames the device without starting its folios over", async () => {
+      const { deviceState } = await registeredStores()
+      await deviceState.raiseFolioCounter(FRIDAY, 41)
+
+      expect(await deviceState.relabelDevice("Caja")).toEqual({ ...DEVICE, label: "Caja" })
+
+      expect(await deviceState.readDevice()).toEqual({ ...DEVICE, label: "Caja" })
+      expect(await deviceState.readFolioCounter()).toEqual({ businessDate: FRIDAY, lastSeq: 41 })
+    })
+
+    it("renames nothing on a device that never registered", async () => {
+      expect(await create().deviceState.relabelDevice("Caja")).toBeNull()
+    })
   })
 }

@@ -40,5 +40,6 @@ export const SHARED_COPY = {
   dates: {
     dayAndMonth: (weekday: string, day: string, month: string) => `${weekday} ${day} de ${month}`,
     withYear: (dayAndMonth: string, year: string) => `${dayAndMonth} de ${year}`,
+    calendarDate: (day: string, month: string, year: string) => `${day} de ${month} de ${year}`,
   },
 } as const

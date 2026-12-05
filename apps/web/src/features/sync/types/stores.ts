@@ -51,6 +51,8 @@ export interface DeviceStateStore {
   readDevice(): Promise<DeviceRecord | null>
   // A newly registered device starts its folios over.
   saveDevice(device: DeviceRecord): Promise<void>
+  // A rename keeps the folio counter. Resolves to the renamed device, or null if none is stored.
+  relabelDevice(label: string): Promise<DeviceRecord | null>
   readFolioCounter(): Promise<FolioCounter | null>
   // Raises the counter to at least the server's last folio of that date, atomically.
   raiseFolioCounter(businessDate: BusinessDate, serverLastSeq: number): Promise<void>

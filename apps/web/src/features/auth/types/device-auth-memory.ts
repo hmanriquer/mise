@@ -9,6 +9,11 @@ export interface DeviceAuthMemory {
   forgetSignedInOwner(): void
   hasLocalPasskey(): boolean
   rememberLocalPasskey(): void
+  // Known only when the passkey was added here (a passkey sign-in does not say which one).
+  localPasskeyId(): string | null
+  rememberLocalPasskeyId(passkeyId: string): void
+  // The passkey added here was revoked: the next password sign-in offers a new one.
+  forgetLocalPasskey(): void
   isPasskeyPromptDismissed(): boolean
   dismissPasskeyPrompt(): void
   resetPasskeyPrompt(): void

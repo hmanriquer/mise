@@ -38,6 +38,14 @@ export function createDeviceRegistry({
       return result
     },
 
+    // Ajustes renamed this device on the server; the shell footer and passkey names follow.
+    async relabel(label: string): Promise<void> {
+      const device = await store.relabelDevice(label)
+      if (device !== null) {
+        identity.getState().registered(device.code, device.label)
+      }
+    },
+
     // On an online start: never reuse a folio the server already has for today.
     async reconcile(): Promise<void> {
       const device = await store.readDevice()

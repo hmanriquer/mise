@@ -1,3 +1,5 @@
+"use client"
+
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import {
   ArrowDown01Icon,

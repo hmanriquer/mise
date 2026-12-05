@@ -45,6 +45,7 @@ export function createPrinterTransportSelector({
   }
 
   return {
+    defaultAdapter,
     adapter,
     current: async () => transportFor(await adapter()),
     choose: async (next: PrinterAdapter) => {

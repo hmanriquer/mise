@@ -1,0 +1,105 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { Toaster } from "@workspace/ui/components/sonner"
+import { toast } from "sonner"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import {
+  ApiClientProvider,
+  createApiClient,
+  createDeviceStatusStores,
+  DeviceStatusProvider,
+  PRINTER_PHASE,
+} from "@/features/shared"
+import { createFakeNetwork } from "@/test/fakes"
+import { SAMPLE_TICKET_ORDER } from "../constants/sample-ticket"
+import { PRINTER_SETUP_COPY } from "../constants/setup-copy"
+import { kioskShortcutTarget } from "../helpers/kiosk-shortcut"
+import { PrintingProvider } from "../providers/printing-provider"
+import { PrinterSetupSection } from "../sections/printer-setup-section"
+import { PRINTER_ADAPTER, type PrinterAdapter } from "../types/printer-config"
+import { createServiceHarness } from "./support/service-harness"
+import { createKioskHarness } from "./support/transport-harnesses"
+
+const COPY = PRINTER_SETUP_COPY
+const APP_ORIGIN = "https://mise.example.workers.dev"
+const HTTP_SERVICE_UNAVAILABLE = 503
+
+interface SetupOptions {
+  defaultAdapter: PrinterAdapter
+  webUsbAvailable?: boolean
+}
+
+// The profile cannot load here, so the preview prints with the seeded texts.
+function setup({ defaultAdapter, webUsbAvailable = true }: SetupOptions) {
+  const printer = createKioskHarness()
+  const { service } = createServiceHarness({
+    transport: printer.transport,
+    defaultAdapter,
+    webUsbAvailable,
+  })
+  const stores = createDeviceStatusStores()
+  const copyText = vi.fn(async () => undefined)
+  const api = createApiClient({
+    onSessionExpired: vi.fn(),
+    fetch: async () => new Response(null, { status: HTTP_SERVICE_UNAVAILABLE }),
+  })
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  render(
+    <QueryClientProvider client={queryClient}>
+      <ApiClientProvider value={api}>
+        <DeviceStatusProvider stores={stores} network={createFakeNetwork(true)}>
+          <PrintingProvider value={service}>
+            <PrinterSetupSection appOrigin={APP_ORIGIN} copyText={copyText} />
+            <Toaster />
+          </PrintingProvider>
+        </DeviceStatusProvider>
+      </ApiClientProvider>
+    </QueryClientProvider>,
+  )
+  return { printer, stores, copyText, user: userEvent.setup() }
+}
+
+afterEach(() => {
+  toast.dismiss()
+})
+
+describe("Ajustes → Impresora", () => {
+  it("prints the sample ticket on Windows and shows the kiosk steps", async () => {
+    const { printer, user } = setup({ defaultAdapter: PRINTER_ADAPTER.kioskBrowserPrint })
+
+    expect(await screen.findByText(COPY.kiosk.title)).toBeInTheDocument()
+    expect(
+      screen.getByText(COPY.steps[PRINTER_ADAPTER.kioskBrowserPrint].title),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: COPY.test }))
+
+    expect(await screen.findByText(COPY.testPrinted)).toBeInTheDocument()
+    expect(printer.printedJobs()[0]).toContain(SAMPLE_TICKET_ORDER.folio)
+  })
+
+  it("copies the kiosk shortcut for this origin", async () => {
+    const { copyText, user } = setup({ defaultAdapter: PRINTER_ADAPTER.kioskBrowserPrint })
+
+    await user.click(await screen.findByRole("button", { name: COPY.copyShortcut }))
+
+    expect(copyText).toHaveBeenCalledWith(kioskShortcutTarget(APP_ORIGIN))
+    expect(await screen.findByText(COPY.shortcutCopied)).toBeInTheDocument()
+  })
+
+  it("asks an unpaired Android tablet to connect before the test print", async () => {
+    setup({ defaultAdapter: PRINTER_ADAPTER.webUsb })
+
+    expect(await screen.findByRole("button", { name: COPY.connect })).toBeEnabled()
+    expect(screen.getByRole("button", { name: COPY.test })).toBeDisabled()
+    expect(screen.getByText(COPY.usb.hint[PRINTER_PHASE.unavailable])).toBeInTheDocument()
+    expect(screen.getByTitle(COPY.preview.frameTitle.kitchen)).toBeInTheDocument()
+  })
+
+  it("explains, without crashing, a browser that has no WebUSB", async () => {
+    setup({ defaultAdapter: PRINTER_ADAPTER.webUsb, webUsbAvailable: false })
+
+    expect(await screen.findByText(COPY.usb.unsupportedTitle)).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: COPY.connect })).toBeDisabled()
+  })
+})
