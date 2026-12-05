@@ -2,6 +2,7 @@ import { createRootRoute, HeadContent, Link, Outlet, Scripts } from "@tanstack/r
 import { buttonVariants } from "@workspace/ui/components/button"
 import { Toaster } from "@workspace/ui/components/sonner"
 import appCss from "@workspace/ui/globals.css?url"
+import { cn } from "@workspace/ui/lib/utils"
 import { PWA_HEAD, PwaUpdatePrompt } from "@/features/pwa"
 import { ROUTES, SHARED_COPY } from "@/features/shared"
 import { AppProviders } from "../providers/app-providers"
@@ -63,7 +64,7 @@ function NotFound() {
   return (
     <main className="flex flex-col items-start gap-4 p-4">
       <h1 className="font-heading text-2xl font-semibold">{SHARED_COPY.notFound.title}</h1>
-      <Link to={ROUTES.home} className={buttonVariants({ className: "min-h-11" })}>
+      <Link to={ROUTES.home} className={cn(buttonVariants(), "min-h-11")}>
         {SHARED_COPY.notFound.action}
       </Link>
     </main>

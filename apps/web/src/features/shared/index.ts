@@ -1,11 +1,12 @@
 export { BrandIcon, BrandMark } from "./components/brand-mark"
 export { PrinterStatusChip } from "./components/printer-status-chip"
 export { SyncStatusChip } from "./components/sync-status-chip"
-export { HTTP_UNAUTHORIZED } from "./constants/api"
+export { HTTP_STATUS, HTTP_UNAUTHORIZED } from "./constants/api"
 export { SHARED_COPY } from "./constants/copy"
 export { CLIENT_ONLY_ROUTE } from "./constants/route-options"
 export { ROUTES } from "./constants/routes"
 export { CHANNEL_LABELS, PAYMENT_METHOD_LABELS } from "./constants/sales-labels"
+export { SYNC_COPY, SYNC_REJECTION_COPY } from "./constants/sync-copy"
 export { createBrowserNetworkStatus } from "./helpers/browser-network-status"
 export { createApiClient } from "./helpers/create-api-client"
 export { createIndexedDbCacheStorage } from "./helpers/create-indexed-db-cache-storage"
@@ -24,6 +25,7 @@ export {
   OFFLINE_PERSISTED_QUERY,
   type QueryPersistOptions,
 } from "./helpers/query-persistence"
+export { readErrorCode } from "./helpers/read-error-code"
 export { queuedCountOf } from "./helpers/sync-status-transitions"
 export { ApiClientProvider, useApiClient } from "./providers/api-client-provider"
 export { ClockProvider, systemClock, useClock } from "./providers/clock-provider"
@@ -39,10 +41,17 @@ export {
 export { ShellLayoutProvider, useShellLayout } from "./providers/shell-layout-provider"
 export { AppShell, type AppShellProps } from "./sections/app-shell"
 export { ComingSoonSection } from "./sections/coming-soon-section"
+export type { DeviceIdentityStore } from "./stores/device-identity-store"
+export type { SyncStatusStore } from "./stores/sync-status-store"
 export type { Clock } from "./types/clock"
 export { DEVICE_PHASE, type DeviceIdentity } from "./types/device-identity"
 export type { NetworkStatusSource } from "./types/network-status"
 export type { PersistedCacheStorage } from "./types/persisted-cache-storage"
 export { PRINTER_PHASE, type PrinterPhase, type PrinterStatus } from "./types/printer-status"
 export { SHELL_LAYOUT, type ShellLayout } from "./types/shell-layout"
-export { SYNC_PHASE, type SyncStatus } from "./types/sync-status"
+export {
+  SYNC_PHASE,
+  type SyncAttentionItem,
+  type SyncQueue,
+  type SyncStatus,
+} from "./types/sync-status"

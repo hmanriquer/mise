@@ -1,0 +1,68 @@
+import type { QueryClient } from "@tanstack/react-query"
+import { Dexie } from "dexie"
+import type { KyInstance } from "ky"
+import {
+  type CatalogDependencies,
+  catalogSnapshotSchema,
+  createApiCatalogGateway,
+} from "@/features/catalog"
+import { HOME_QUERY_KEYS } from "@/features/home"
+import { type DeviceStatusStores, type NetworkStatusSource, systemClock } from "@/features/shared"
+import {
+  createBrowserFocusSource,
+  createDexieRecordStore,
+  createSyncDependencies,
+  type LocalTicketSource,
+  MISE_DATABASE_NAME,
+  SINGLE_RECORD_KEY,
+  type SyncDependencies,
+} from "@/features/sync"
+
+interface OfflineWiring {
+  target: Window
+  api: KyInstance
+  queryClient: QueryClient
+  stores: DeviceStatusStores
+  network: NetworkStatusSource
+}
+
+export interface OfflineDependencies {
+  sync: SyncDependencies
+  catalog: CatalogDependencies
+  localTickets: LocalTicketSource
+}
+
+// The one place that opens IndexedDB through Dexie: the outbox, local orders, device state
+// and catalog snapshot all live in it.
+export function createOfflineDependencies({
+  target,
+  api,
+  queryClient,
+  stores,
+  network,
+}: OfflineWiring): OfflineDependencies {
+  const { sync, localTickets, database } = createSyncDependencies({
+    dexie: new Dexie(MISE_DATABASE_NAME),
+    api,
+    stores,
+    network,
+    focus: createBrowserFocusSource(target),
+    clock: systemClock,
+    random: Math.random,
+    // Inicio's totals add queued sales on top of the server's summary, so both refresh.
+    onLocalDataChanged: () => {
+      void queryClient.invalidateQueries({ queryKey: HOME_QUERY_KEYS.localTickets })
+      void queryClient.invalidateQueries({ queryKey: HOME_QUERY_KEYS.daySummary })
+    },
+  })
+  const catalog: CatalogDependencies = {
+    store: createDexieRecordStore(
+      database.catalogSnapshot,
+      SINGLE_RECORD_KEY,
+      catalogSnapshotSchema,
+    ),
+    gateway: createApiCatalogGateway(api),
+    network,
+  }
+  return { sync, catalog, localTickets }
+}

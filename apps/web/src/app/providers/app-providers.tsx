@@ -2,9 +2,11 @@ import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client
 import { ClientOnly } from "@tanstack/react-router"
 import { type ReactNode, useState } from "react"
 import { AuthProvider } from "@/features/auth"
+import { CatalogProvider } from "@/features/catalog"
 import { HomeDataSourceProvider } from "@/features/home"
 import { PrintingProvider } from "@/features/printing"
 import { ApiClientProvider, DeviceStatusProvider, ShellLayoutProvider } from "@/features/shared"
+import { SyncProvider } from "@/features/sync"
 import { createAppDependencies } from "./create-app-dependencies"
 
 function BrowserProviders({ children }: { children: ReactNode }) {
@@ -18,13 +20,17 @@ function BrowserProviders({ children }: { children: ReactNode }) {
       <AuthProvider value={dependencies.auth}>
         <ApiClientProvider value={dependencies.apiClient}>
           <DeviceStatusProvider stores={dependencies.deviceStatus} network={dependencies.network}>
-            <ShellLayoutProvider value={dependencies.shellLayout}>
-              <PrintingProvider value={dependencies.printing}>
-                <HomeDataSourceProvider value={dependencies.homeData}>
-                  {children}
-                </HomeDataSourceProvider>
-              </PrintingProvider>
-            </ShellLayoutProvider>
+            <SyncProvider value={dependencies.sync}>
+              <CatalogProvider value={dependencies.catalog}>
+                <ShellLayoutProvider value={dependencies.shellLayout}>
+                  <PrintingProvider value={dependencies.printing}>
+                    <HomeDataSourceProvider value={dependencies.homeData}>
+                      {children}
+                    </HomeDataSourceProvider>
+                  </PrintingProvider>
+                </ShellLayoutProvider>
+              </CatalogProvider>
+            </SyncProvider>
           </DeviceStatusProvider>
         </ApiClientProvider>
       </AuthProvider>

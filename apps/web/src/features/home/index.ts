@@ -1,5 +1,6 @@
 export { HOME_COPY } from "./constants/copy"
 export { createApiHomeDataSource } from "./helpers/create-api-home-data-source"
 export { emptyDayDataSource, HomeDataSourceProvider } from "./providers/home-data-source-provider"
+export { HOME_QUERY_KEYS } from "./queries/today-queries"
 export { HomeSection } from "./sections/home-section"
 export type { HomeDataSource, RecentTicket, TodaySummary } from "./types/today"

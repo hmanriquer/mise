@@ -3,6 +3,7 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { Link } from "@tanstack/react-router"
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@workspace/ui/components/alert"
 import { buttonVariants } from "@workspace/ui/components/button"
+import { cn } from "@workspace/ui/lib/utils"
 import { ROUTES } from "@/features/shared"
 import { AUTH_COPY } from "../constants/copy"
 
@@ -17,7 +18,7 @@ export function SessionExpiredBanner() {
         <AlertAction>
           <Link
             to={ROUTES.login}
-            className={buttonVariants({ variant: "outline", className: "min-h-11" })}
+            className={cn(buttonVariants({ variant: "outline" }), "min-h-11")}
           >
             {AUTH_COPY.sessionExpired.action}
           </Link>

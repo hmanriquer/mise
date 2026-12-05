@@ -8,18 +8,22 @@ import type { KyInstance } from "ky"
 import type { Clock } from "@/features/shared"
 import type { HomeDataSource, RecentTicket } from "../types/today"
 
+// Today's sales on this device, from its local orders and outbox (features/sync).
+export interface LocalTicketReader {
+  listToday(): Promise<RecentTicket[]>
+}
+
 interface ApiHomeDataSourceDependencies {
   api: KyInstance
   clock: Clock
+  localTickets: LocalTicketReader
 }
 
-const NO_LOCAL_TICKETS: RecentTicket[] = []
-
-// The day summary comes from the reports API (#16). This device's local orders arrive with the
-// offline client (#9); until then the list is empty.
+// The day summary comes from the reports API (#16); the tickets from this device.
 export function createApiHomeDataSource({
   api,
   clock,
+  localTickets,
 }: ApiHomeDataSourceDependencies): HomeDataSource {
   return {
     async fetchDaySummary() {
@@ -32,6 +36,6 @@ export function createApiHomeDataSource({
         reportSummarySchema.parse(response).totals
       return { salesCents, orderCount, averageTicketCents }
     },
-    listLocalTickets: async () => NO_LOCAL_TICKETS,
+    listLocalTickets: () => localTickets.listToday(),
   }
 }

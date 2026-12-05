@@ -9,6 +9,7 @@ import {
   createLocalDeviceAuthMemory,
   markSessionExpired,
 } from "@/features/auth"
+import type { CatalogDependencies } from "@/features/catalog"
 import { createApiHomeDataSource, type HomeDataSource } from "@/features/home"
 import {
   createBrowserPrintingService,
@@ -28,6 +29,8 @@ import {
   type ShellLayout,
   systemClock,
 } from "@/features/shared"
+import type { SyncDependencies } from "@/features/sync"
+import { createOfflineDependencies } from "./create-offline-dependencies"
 
 export interface AppDependencies {
   queryClient: QueryClient
@@ -39,10 +42,13 @@ export interface AppDependencies {
   printing: PrintingService
   network: NetworkStatusSource
   shellLayout: ShellLayout
+  sync: SyncDependencies
+  catalog: CatalogDependencies
 }
 
 // The composition root: the only place that builds concrete adapters (Better Auth, Ky,
-// localStorage, IndexedDB, the browser's network events, the printer) and hands them to the features.
+// localStorage, IndexedDB, Dexie, the browser's network events, the printer) and hands them to
+// the features.
 export function createAppDependencies(target: Window): AppDependencies {
   const queryClient = new QueryClient()
   const authClient = createAuthClient({
@@ -52,6 +58,14 @@ export function createAppDependencies(target: Window): AppDependencies {
   })
   const apiClient = createApiClient({ onSessionExpired: () => markSessionExpired(queryClient) })
   const deviceStatus = createDeviceStatusStores()
+  const network = createBrowserNetworkStatus(target)
+  const offline = createOfflineDependencies({
+    target,
+    api: apiClient,
+    queryClient,
+    stores: deviceStatus,
+    network,
+  })
   return {
     queryClient,
     queryPersistence: createQueryPersistOptions(createIndexedDbCacheStorage()),
@@ -60,14 +74,20 @@ export function createAppDependencies(target: Window): AppDependencies {
       memory: createLocalDeviceAuthMemory(target.localStorage),
     },
     apiClient,
-    homeData: createApiHomeDataSource({ api: apiClient, clock: systemClock }),
+    homeData: createApiHomeDataSource({
+      api: apiClient,
+      clock: systemClock,
+      localTickets: offline.localTickets,
+    }),
     deviceStatus,
-    // The printer choice moves to Dexie (`printerConfig`) when the sync feature lands it.
+    // The printer choice moves to Dexie (`printerConfig`) when checkout (#11) wires it.
     printing: createBrowserPrintingService(target, {
       configStore: createInMemoryPrinterConfigStore(),
       reportStatus: (status) => deviceStatus.printer.getState().statusChanged(status),
     }),
-    network: createBrowserNetworkStatus(target),
+    network,
     shellLayout: detectShellLayout(target),
+    sync: offline.sync,
+    catalog: offline.catalog,
   }
 }
