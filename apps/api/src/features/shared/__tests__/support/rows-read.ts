@@ -12,7 +12,7 @@ export async function rowsReadBy(queries: readonly BuiltQuery[]): Promise<number
   return results.reduce((sum, result) => sum + result.meta.rows_read, 0)
 }
 
-// SQLite's plan for one statement, e.g. "SEARCH order USING INDEX order_business_date_idx".
+// SQLite's plan for one statement, e.g. "SEARCH order USING INDEX order_business_date_id_idx".
 export async function queryPlan(query: BuiltQuery): Promise<string> {
   const { sql, params } = query.toSQL()
   const { results } = await env.DB.prepare(`EXPLAIN QUERY PLAN ${sql}`)

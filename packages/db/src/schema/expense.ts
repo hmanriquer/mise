@@ -23,7 +23,8 @@ export const expense = sqliteTable(
     deletedAt: integer("deleted_at"),
   },
   (table) => [
-    index("expense_business_date_idx").on(table.businessDate),
+    // (business_date, id) lets the CSV export seek page by page without sorting the range.
+    index("expense_business_date_id_idx").on(table.businessDate, table.id),
     check("expense_category_check", isOneOf(table.category, enumValues(EXPENSE_CATEGORY))),
     check("expense_amount_cents_check", isPositive(table.amountCents)),
     check("expense_business_date_check", isBusinessDate(table.businessDate)),

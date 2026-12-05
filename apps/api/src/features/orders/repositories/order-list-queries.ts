@@ -37,7 +37,7 @@ function optionalEquals(column: SQLiteColumn, value: string | undefined): SQL | 
   return value === undefined ? undefined : eq(column, value)
 }
 
-// The business_date range reads order_business_date_idx; every other filter only narrows the
+// The business_date range reads order_business_date_id_idx; every other filter only narrows the
 // rows that range already found.
 function matching(filters: OrderListFilters): SQL | undefined {
   return and(

@@ -67,7 +67,8 @@ export const order = sqliteTable(
       table.businessDate,
       table.folioSeq,
     ),
-    index("order_business_date_idx").on(table.businessDate),
+    // (business_date, id) lets the CSV export seek page by page without sorting the range.
+    index("order_business_date_id_idx").on(table.businessDate, table.id),
     check("order_folio_seq_check", isPositive(table.folioSeq)),
     check("order_business_date_check", isBusinessDate(table.businessDate)),
     check("order_channel_check", isOneOf(table.channel, enumValues(CHANNEL))),
