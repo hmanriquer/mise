@@ -37,6 +37,20 @@ export const reportTotalsSchema = z.object({
 
 export type ReportTotals = z.infer<typeof reportTotalsSchema>
 
+export const kpiChangeSchema = z.object({
+  // Current minus previous; null when either period has no value (a margin with no known cost).
+  delta: z.number().int().nullable(),
+  // Whole percent of the previous value; null when there is nothing to compare against (0 or null).
+  pct: z.number().int().nullable(),
+})
+
+export type KpiChange = z.infer<typeof kpiChangeSchema>
+
+// One change per KPI of the totals, so the web app shows them without doing any math.
+export const reportChangesSchema = z.record(reportTotalsSchema.keyof(), kpiChangeSchema)
+
+export type ReportChanges = z.infer<typeof reportChangesSchema>
+
 const salesShareSchema = z.object({
   salesCents: centsSchema,
   orderCount: countSchema,
@@ -72,6 +86,7 @@ export const reportSummarySchema = z.object({
   totals: reportTotalsSchema,
   previousRange: dateRangeSchema,
   previousTotals: reportTotalsSchema,
+  changes: reportChangesSchema,
   costCoverage: costCoverageSchema,
   byChannel: z.array(salesShareSchema.extend({ channel: channelSchema })),
   byPaymentMethod: z.array(salesShareSchema.extend({ paymentMethod: paymentMethodSchema })),

@@ -1,10 +1,12 @@
 import {
+  CHANNEL_LABELS,
+  PAYMENT_METHOD_LABELS,
   PRINTER_PHASE,
   type PrinterStatus,
   queuedCountOf,
   type SyncStatus,
 } from "@/features/shared"
-import { CHANNEL_LABELS, HOME_COPY, PAYMENT_METHOD_LABELS } from "../constants/copy"
+import { HOME_COPY } from "../constants/copy"
 import type { RecentTicket } from "../types/today"
 
 const EMPTY_QUEUE = 0

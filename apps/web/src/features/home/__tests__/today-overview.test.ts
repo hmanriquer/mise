@@ -69,6 +69,9 @@ function reportBody(
     totals: fullTotals,
     previousRange: { from: "2026-11-19", to: "2026-11-19" },
     previousTotals: fullTotals,
+    changes: Object.fromEntries(
+      Object.keys(fullTotals).map((kpi) => [kpi, { delta: 0, pct: null }]),
+    ),
     costCoverage: {
       coveredSalesCents: 0,
       uncoveredSalesCents: 0,

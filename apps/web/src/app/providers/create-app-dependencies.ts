@@ -19,15 +19,19 @@ import {
   createApiClient,
   createBrowserNetworkStatus,
   createDeviceStatusStores,
+  createIndexedDbCacheStorage,
+  createQueryPersistOptions,
   type DeviceStatusStores,
   detectShellLayout,
   type NetworkStatusSource,
+  type QueryPersistOptions,
   type ShellLayout,
   systemClock,
 } from "@/features/shared"
 
 export interface AppDependencies {
   queryClient: QueryClient
+  queryPersistence: QueryPersistOptions
   auth: AuthDependencies
   apiClient: KyInstance
   homeData: HomeDataSource
@@ -38,7 +42,7 @@ export interface AppDependencies {
 }
 
 // The composition root: the only place that builds concrete adapters (Better Auth, Ky,
-// localStorage, the browser's network events, the printer) and hands them to the features.
+// localStorage, IndexedDB, the browser's network events, the printer) and hands them to the features.
 export function createAppDependencies(target: Window): AppDependencies {
   const queryClient = new QueryClient()
   const authClient = createAuthClient({
@@ -50,6 +54,7 @@ export function createAppDependencies(target: Window): AppDependencies {
   const deviceStatus = createDeviceStatusStores()
   return {
     queryClient,
+    queryPersistence: createQueryPersistOptions(createIndexedDbCacheStorage()),
     auth: {
       gateway: createBetterAuthGateway(authClient),
       memory: createLocalDeviceAuthMemory(target.localStorage),

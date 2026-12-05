@@ -5,8 +5,10 @@ export { HTTP_UNAUTHORIZED } from "./constants/api"
 export { SHARED_COPY } from "./constants/copy"
 export { CLIENT_ONLY_ROUTE } from "./constants/route-options"
 export { ROUTES } from "./constants/routes"
+export { CHANNEL_LABELS, PAYMENT_METHOD_LABELS } from "./constants/sales-labels"
 export { createBrowserNetworkStatus } from "./helpers/browser-network-status"
 export { createApiClient } from "./helpers/create-api-client"
+export { createIndexedDbCacheStorage } from "./helpers/create-indexed-db-cache-storage"
 export { detectShellLayout } from "./helpers/detect-shell-layout"
 export { describeDevice } from "./helpers/device-identity"
 export { formatClockTime, formatFullDate } from "./helpers/format-business-time"
@@ -16,6 +18,12 @@ export {
   printerNeedsReconnect,
   printerShowedDialog,
 } from "./helpers/printer-status-transitions"
+export {
+  createQueryPersistOptions,
+  isPersistableQuery,
+  OFFLINE_PERSISTED_QUERY,
+  type QueryPersistOptions,
+} from "./helpers/query-persistence"
 export { queuedCountOf } from "./helpers/sync-status-transitions"
 export { ApiClientProvider, useApiClient } from "./providers/api-client-provider"
 export { ClockProvider, systemClock, useClock } from "./providers/clock-provider"
@@ -34,6 +42,7 @@ export { ComingSoonSection } from "./sections/coming-soon-section"
 export type { Clock } from "./types/clock"
 export { DEVICE_PHASE, type DeviceIdentity } from "./types/device-identity"
 export type { NetworkStatusSource } from "./types/network-status"
+export type { PersistedCacheStorage } from "./types/persisted-cache-storage"
 export { PRINTER_PHASE, type PrinterPhase, type PrinterStatus } from "./types/printer-status"
 export { SHELL_LAYOUT, type ShellLayout } from "./types/shell-layout"
 export { SYNC_PHASE, type SyncStatus } from "./types/sync-status"
