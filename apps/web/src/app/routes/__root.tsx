@@ -1,9 +1,10 @@
-import { createRootRoute, HeadContent, Link, Scripts } from "@tanstack/react-router"
+import { createRootRoute, HeadContent, Link, Outlet, Scripts } from "@tanstack/react-router"
 import { buttonVariants } from "@workspace/ui/components/button"
 import { Toaster } from "@workspace/ui/components/sonner"
 import appCss from "@workspace/ui/globals.css?url"
 import { PWA_HEAD, PwaUpdatePrompt } from "@/features/pwa"
 import { ROUTES, SHARED_COPY } from "@/features/shared"
+import { AppProviders } from "../providers/app-providers"
 
 const HTML_LANGUAGE = "es-MX"
 
@@ -47,7 +48,16 @@ export const Route = createRootRoute({
   }),
   notFoundComponent: NotFound,
   shellComponent: RootDocument,
+  component: RootComponent,
 })
+
+function RootComponent() {
+  return (
+    <AppProviders>
+      <Outlet />
+    </AppProviders>
+  )
+}
 
 function NotFound() {
   return (

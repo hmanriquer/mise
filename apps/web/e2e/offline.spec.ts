@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 import { HOME_COPY } from "../src/features/home/constants/copy"
 import { SELL_COPY } from "../src/features/selling/constants/copy"
+import { E2E_OWNER } from "./helpers/local-owner"
 import { collectPageErrors } from "./helpers/page-errors"
 import { waitForServiceWorkerControl } from "./helpers/service-worker"
 
@@ -14,6 +15,9 @@ const HEALTH_OK_STATUS = "ok"
 const API_PATH_PATTERN = /^\/api(\/|$)/
 const SERVED_RESULT = "served"
 const FAILED_RESULT = "failed"
+// The session check and the day summary reach for the API offline by design; the browser logs
+// each refused request, which is not an app error.
+const OFFLINE_REQUEST_ERROR = "net::ERR_INTERNET_DISCONNECTED"
 
 test.describe("offline shell", () => {
   test("reloads / and /vender offline", async ({ page, context }) => {
@@ -24,12 +28,16 @@ test.describe("offline shell", () => {
 
     await context.setOffline(true)
     await page.reload()
-    await expect(page.getByRole("heading", { level: 1, name: HOME_COPY.title })).toBeVisible()
+    // The session check fails for lack of network, yet the signed-in shell still opens.
+    await expect(
+      page.getByRole("heading", { level: 1, name: HOME_COPY.greeting(E2E_OWNER.name) }),
+    ).toBeVisible()
+    await expect(page.getByText(HOME_COPY.offline.description)).toBeVisible()
 
     await page.goto(SELL_PATH)
     await expect(page.getByRole("heading", { level: 1, name: SELL_COPY.title })).toBeVisible()
 
-    expect(pageErrors).toEqual([])
+    expect(pageErrors.filter((error) => !error.includes(OFFLINE_REQUEST_ERROR))).toEqual([])
   })
 
   test("never serves /api from the service worker cache", async ({ page, context }) => {
