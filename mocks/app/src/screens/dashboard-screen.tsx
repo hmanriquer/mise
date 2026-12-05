@@ -34,6 +34,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { ExportMenu } from "@/components/v2/export-menu"
 import { WEEK } from "@/lib/data"
 import { money } from "@/lib/format"
 
@@ -51,7 +52,11 @@ function Delta({ value }: { value: number }) {
   )
 }
 
-export function DashboardScreen() {
+/**
+ * `exportOpen` is v2 (2026-12-04): when the route carries `exportar`, the Exportar CSV menu is
+ * rendered next to "Ir a una fecha". The locked v1 tablero shots were taken without it.
+ */
+export function DashboardScreen({ exportOpen }: { exportOpen?: boolean } = {}) {
   const chartData = WEEK.days.map((day) => ({
     label: day.label,
     ventas: day.future ? 0 : day.ventas,
@@ -96,6 +101,9 @@ export function DashboardScreen() {
             <HugeiconsIcon icon={Calendar01Icon} strokeWidth={2} data-icon="inline-start" />
             Ir a una fecha
           </Button>
+          {exportOpen === undefined ? null : (
+            <ExportMenu period="semana del 16 al 22 de noviembre" open={exportOpen} />
+          )}
         </div>
       </div>
 

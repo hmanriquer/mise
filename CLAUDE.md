@@ -18,11 +18,11 @@ The mocks and tracker deliberately override the SPEC on these points:
 - Passkey is the main login and password is the fallback.
 - DiDi Food is a manual record.
 
-Issues labelled `status: blocked` wait on mocks from Critiquito: #12 (setup screen), #13, #14, #15, #18, #19 and #20. Do not build their UI until Hamed approves a mock or waives it. Their non-UI parts (API, domain logic, transports) may start once their dependencies land.
+On 2026-12-04 Hamed asked to build the missing mocks and continue: #12 (setup screen), #13, #14, #15, #18, #19 and #20 are no longer blocked, and the v2 mocks in `mocks/` stand in for the Critiquito mocks. Any future `status: blocked` issue waits for Hamed to approve a mock or waive it before its UI is built; its non-UI parts may start once their dependencies land.
 
 ## Status and build order
 
-The repo currently holds only `mocks/` and a README, and there is no app code yet. Issue **#2** (monorepo foundation) blocks every other issue. #1 (Tauri + Axum) is closed and superseded, so ignore it.
+The monorepo foundation (#2) and #3–#5 are merged to `main`. Work for #6 onwards is in progress on feature branches. #1 (Tauri + Axum) is closed and superseded, so ignore it.
 
 - **M1, can sell:** #2 → #3 → #4 (printing spike, needs the physical printer) → #5 → #6 → #7 → #8 → #9 → #10 → #11 → #12
 - **M2, can run the business:** #13, #14, #15, #16, #17, #18

@@ -46,11 +46,11 @@ import { hrefFor, navigate, type Screen } from "@/lib/nav"
 const NAV = [
   { id: "inicio" as const, label: "Inicio", path: "/", icon: Home01Icon },
   { id: "vender" as const, label: "Vender", path: "/vender", icon: ShoppingCart01Icon },
-  { id: "pedidos" as const, label: "Pedidos", path: "#pedidos", icon: Store01Icon, soon: true },
-  { id: "gastos" as const, label: "Gastos", path: "#gastos", icon: Wallet01Icon, soon: true },
+  { id: "pedidos" as const, label: "Pedidos", path: "/pedidos", icon: Store01Icon },
+  { id: "gastos" as const, label: "Gastos", path: "/gastos", icon: Wallet01Icon },
   { id: "tablero" as const, label: "Tablero", path: "/tablero", icon: ChartHistogramIcon },
-  { id: "catalogo" as const, label: "Catálogo", path: "#catalogo", icon: MenuRestaurantIcon, soon: true },
-  { id: "ajustes" as const, label: "Ajustes", path: "#ajustes", icon: Settings01Icon, soon: true },
+  { id: "catalogo" as const, label: "Catálogo", path: "/catalogo", icon: MenuRestaurantIcon },
+  { id: "ajustes" as const, label: "Ajustes", path: "/ajustes", icon: Settings01Icon },
 ]
 
 function BrandMark({ compact = false }: { compact?: boolean }) {
@@ -109,17 +109,13 @@ function NavList({ active }: { active: Screen }) {
             isActive={item.id === active}
             className="min-h-11"
             render={
-              item.soon ? (
-                <span />
-              ) : (
-                <a
-                  href={hrefFor(item.path)}
-                  onClick={(event) => {
-                    event.preventDefault()
-                    navigate(item.path)
-                  }}
-                />
-              )
+              <a
+                href={hrefFor(item.path)}
+                onClick={(event) => {
+                  event.preventDefault()
+                  navigate(item.path)
+                }}
+              />
             }
           >
             <HugeiconsIcon icon={item.icon} strokeWidth={2} />

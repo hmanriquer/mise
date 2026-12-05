@@ -1,4 +1,7 @@
-"""Capture Mise mocks from the scratch Vite app at 1366x768 (PC) and 1280x800 (tablet)."""
+"""Capture the 20 locked v1 mocks (2026-11-20) at 1366x768 (PC) and 1280x800 (tablet).
+
+The v2 shots (2026-12-04) are captured by capture.mjs and are not listed here.
+"""
 from __future__ import annotations
 
 import subprocess
@@ -10,7 +13,7 @@ from playwright.sync_api import sync_playwright
 
 DIR = Path(__file__).resolve().parent
 SHOTS = DIR / "shots"
-APP = Path("/workspace/mise-mock-app")
+APP = DIR / "app"
 BASE = "http://127.0.0.1:5173"
 
 SHOT_LIST = [

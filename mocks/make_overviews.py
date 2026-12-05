@@ -1,6 +1,13 @@
-"""Build OVERVIEW.png: the 5 screens on PC and tablet, plus the two essential variants."""
+"""Build the overviews.
+
+    python3 make_overviews.py      -> OVERVIEW.png, the 20 locked v1 shots (2026-11-20)
+    python3 make_overviews.py v2   -> OVERVIEW-v2.png, the 40 v2 shots (2026-12-04)
+
+The v1 overview is never rebuilt by the v2 run, so the locked set stays byte-identical.
+"""
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -8,6 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 DIR = Path(__file__).resolve().parent
 SHOTS = DIR / "shots"
 OUT = DIR / "OVERVIEW.png"
+OUT_V2 = DIR / "OVERVIEW-v2.png"
 
 # Rows of (label, filename)
 ROWS = [
@@ -41,6 +49,39 @@ ROWS = [
     ],
 ]
 
+V2_STATES = [
+    ("Pedidos", "pedidos"),
+    ("Pedido, detalle", "pedidos-detalle"),
+    ("Anular pedido", "pedidos-anular"),
+    ("Pedido anulado", "pedidos-anulado"),
+    ("Pedidos sin conexión", "pedidos-offline"),
+    ("Exportar CSV", "exportar"),
+    ("Exportar, otro rango", "exportar-rango"),
+    ("Exportar en Tablero", "exportar-tablero"),
+    ("Gastos", "gastos"),
+    ("Registrar gasto", "gastos-nuevo"),
+    ("Gasto, conflicto", "gastos-conflicto"),
+    ("Catálogo", "catalogo"),
+    ("Editar producto", "catalogo-editar"),
+    ("Producto, conflicto", "catalogo-conflicto"),
+    ("Sugerir costos", "catalogo-sugerir"),
+    ("Sugerir, faltan datos", "catalogo-sugerir-insuficiente"),
+    ("Ajustes, negocio", "ajustes"),
+    ("Ajustes, impresora", "ajustes-impresora"),
+    ("Ajustes, dispositivos", "ajustes-dispositivos"),
+    ("Ajustes, seguridad", "ajustes-seguridad"),
+]
+
+# Two states per row: PC then tablet for each.
+ROWS_V2 = [
+    [
+        (f"{label} · {device}", f"{name}-{suffix}.png")
+        for label, name in pair
+        for device, suffix in (("PC", "pc"), ("tablet", "tablet"))
+    ]
+    for pair in zip(V2_STATES[0::2], V2_STATES[1::2])
+]
+
 THUMB_W = 480
 PAD = 28
 GAP = 16
@@ -69,9 +110,9 @@ def thumb(path: Path, width: int) -> Image.Image:
     return im.resize((width, max(1, int(im.height * ratio))), Image.Resampling.LANCZOS)
 
 
-def main() -> None:
+def build(rows, out: Path, title: str, subtitle: str) -> None:
     thumbs = []
-    for row in ROWS:
+    for row in rows:
         items = []
         for label, name in row:
             im = thumb(SHOTS / name, THUMB_W)
@@ -89,13 +130,8 @@ def main() -> None:
     sub_font = font(14)
     label_font = font(13, bold=True)
 
-    draw.text((PAD, 22), "Mise · Reina de Espadas", font=title_font, fill=FG)
-    draw.text(
-        (PAD, 54),
-        "Cinco pantallas en PC 1366×768 y tablet 1280×800, con variantes de catálogo, DiDi, contraseña y sin conexión.",
-        font=sub_font,
-        fill=MUTED,
-    )
+    draw.text((PAD, 22), title, font=title_font, fill=FG)
+    draw.text((PAD, 54), subtitle, font=sub_font, fill=MUTED)
 
     y = TITLE_H
     for row in thumbs:
@@ -109,8 +145,25 @@ def main() -> None:
             x += THUMB_W + GAP
         y += max(im.height for _, im in row) + LABEL_H + GAP
 
-    canvas.save(OUT, "PNG", optimize=True)
-    print("wrote", OUT, canvas.size)
+    canvas.save(out, "PNG", optimize=True)
+    print("wrote", out, canvas.size)
+
+
+def main() -> None:
+    if sys.argv[1:] == ["v2"]:
+        build(
+            ROWS_V2,
+            OUT_V2,
+            "Mise · Reina de Espadas · mocks v2 (2026-12-04)",
+            "Pedidos, Exportar CSV, Gastos, Catálogo y Ajustes en PC 1366×768 y tablet 1280×800.",
+        )
+        return
+    build(
+        ROWS,
+        OUT,
+        "Mise · Reina de Espadas",
+        "Cinco pantallas en PC 1366×768 y tablet 1280×800, con variantes de catálogo, DiDi, contraseña y sin conexión.",
+    )
 
 
 if __name__ == "__main__":
