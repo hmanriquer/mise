@@ -2,7 +2,7 @@ import { useMemo, useState } from "react"
 import type { ChannelCatalog, ChannelProduct } from "@/features/catalog"
 import { SHELL_LAYOUT, useShellLayout } from "@/features/shared"
 import { CategoryShortcuts } from "../components/category-shortcuts"
-import { CategoryTabs, ShortcutKbd } from "../components/category-tabs"
+import { CategoryTabs } from "../components/category-tabs"
 import { ProductGrid } from "../components/product-grid"
 import { VariantPicker } from "../components/variant-picker"
 import { ALL_CATEGORIES_TAB } from "../constants/selling-settings"
@@ -46,7 +46,7 @@ export function ProductBrowserSection({ catalog }: ProductBrowserSectionProps) {
         tabs={tabs}
         value={activeTab}
         onValueChange={setSelectedTab}
-        renderShortcut={isPc ? (key) => <ShortcutKbd shortcutKey={key} /> : undefined}
+        announceShortcuts={isPc}
         renderPanel={(tab) => (
           <ProductGrid products={tab.products} onSelect={handleProductSelect} />
         )}
