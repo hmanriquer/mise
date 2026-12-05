@@ -152,7 +152,7 @@ En «Cómo imprime» debe decir «USB directo · WebUSB (Android)». Si desconec
 4. En el carrito cambias cantidades con − y +, quitas un producto con el bote de basura o agregas una «Nota para cocina».
 5. Toca «Cobrar $…» (Mostrador) o «Registrar $…» (DiDi Food).
 
-Mientras los precios de DiDi Food no estén capturados, en DiDi Food verás el aviso «Precios de ejemplo». Son los mismos que en Mostrador hasta que los cambies en Catálogo.
+Mientras los precios de DiDi Food no estén capturados, en DiDi Food verás el aviso «Precios de ejemplo». Son los mismos que en Mostrador hasta que los captures en Catálogo.
 
 ## 8. Cobrar
 
@@ -208,7 +208,7 @@ Registrar funciona sin conexión. **Editar** y **Eliminar** (menú de cada fila)
 El Catálogo **solo se cambia con conexión**. Cada dispositivo toma los cambios en su siguiente actualización. Vender sigue funcionando con el último catálogo que tenga el dispositivo.
 
 - Toca un producto para editarlo. En las pestañas «Mostrador», «DiDi Food» y «Costo estimado» capturas los precios y costos, y luego tocas «Guardar cambios». Cambiar un precio nunca cambia los pedidos pasados.
-- «Precio DiDi pendiente» marca los productos que aún tienen precios de ejemplo en DiDi Food. Cuando tengas la lista real de DiDi, captúrala en la pestaña «DiDi Food».
+- «Precio DiDi pendiente» marca los productos que aún tienen precios de ejemplo en DiDi Food. Cuando tengas la lista real de DiDi, captúrala en la pestaña «DiDi Food». Solo quedan confirmados los precios que escribas; los demás siguen como ejemplo. Si un precio real de DiDi es igual al de Mostrador, escríbelo de nuevo para confirmarlo.
 - «Costo pendiente» marca los productos sin costo. Sin costo, el margen no los toma en cuenta.
 - El interruptor «Activo» quita o pone un producto en Vender.
 - Si ves «Este producto cambió en otro dispositivo», Mise ya cargó la versión más reciente: revisa y guarda otra vez.

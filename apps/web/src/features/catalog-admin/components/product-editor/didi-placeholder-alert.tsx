@@ -5,7 +5,7 @@ import { CATALOG_ADMIN_COPY } from "../../constants/copy"
 
 const COPY = CATALOG_ADMIN_COPY.editor
 
-// Saving after seeing the DiDi Food prices confirms every example one.
+// Only the DiDi Food prices the owner types get confirmed; the rest stay examples.
 export function DidiPlaceholderAlert({ count }: { count: number }) {
   return (
     <Alert>

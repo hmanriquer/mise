@@ -2,7 +2,7 @@ import { CHANNEL, COST_SOURCE, toCents } from "@workspace/contracts"
 import { describe, expect, it } from "vitest"
 import { PRICE_FIELD } from "../constants/catalog-admin-settings"
 import { planProductSave } from "../helpers/plan-product-save"
-import { cellsOf, toProductFormValues } from "../helpers/product-form-values"
+import { cellsOf, toProductFormValues, withTypedDidiPrice } from "../helpers/product-form-values"
 import type { PriceField, ProductFormValues, VariantCells } from "../types/product-form"
 import {
   buildBanderilla,
@@ -12,7 +12,7 @@ import {
 } from "./support/editor-fixtures"
 
 const CORE_QUESO = variantIdOf("Coreana", "Queso")
-const BANDERILLA_VARIANTS = 20
+const SENCILLA_QUESO = variantIdOf("Sencilla", "Queso")
 
 function withCell(
   values: ProductFormValues,
@@ -36,12 +36,18 @@ describe("toProductFormValues", () => {
     const values = toProductFormValues(buildBanderilla())
 
     expect(values).toMatchObject({ name: "Banderilla", categoryId: "banderillas", isActive: true })
-    expect(values.confirmDidiPrices).toBe(false)
+    expect(values.typedDidiPrices).toEqual([])
     expect(cellsOf(values, CORE_QUESO)).toEqual({ counter: "55.00", didiFood: "55.00", cost: "" })
   })
 
-  it("confirms a simple product's DiDi price on save, since its field is always shown", () => {
-    expect(toProductFormValues(buildSimpleProduct()).confirmDidiPrices).toBe(true)
+  it("starts a simple product with no DiDi Food price typed either", () => {
+    expect(toProductFormValues(buildSimpleProduct()).typedDidiPrices).toEqual([])
+  })
+})
+
+describe("withTypedDidiPrice", () => {
+  it("remembers each typed variant once", () => {
+    expect(withTypedDidiPrice(withTypedDidiPrice([], CORE_QUESO), CORE_QUESO)).toEqual([CORE_QUESO])
   })
 })
 
@@ -68,18 +74,49 @@ describe("planProductSave", () => {
     ])
   })
 
-  it("confirms all 20 example DiDi prices in one save once the owner reviewed them", () => {
+  it("confirms only the example DiDi prices the owner typed; the rest stay examples", () => {
     const product = buildBanderilla()
-    const reviewed = { ...toProductFormValues(product), confirmDidiPrices: true }
+    const typed = { ...toProductFormValues(product), typedDidiPrices: [CORE_QUESO] }
 
-    const plan = planProductSave(product, withCell(reviewed, CORE_QUESO, { didiFood: "60.00" }))
+    const plan = planProductSave(product, withCell(typed, CORE_QUESO, { didiFood: "60.00" }))
 
-    expect(plan.variantEdits).toHaveLength(BANDERILLA_VARIANTS)
-    expect(plan.variantEdits.find((edit) => edit.variantId === CORE_QUESO)).toEqual({
-      variantId: CORE_QUESO,
-      version: 1,
-      [CHANNEL.didiFood]: toCents(60),
+    expect(plan.variantEdits).toEqual([
+      { variantId: CORE_QUESO, version: 1, [CHANNEL.didiFood]: toCents(60) },
+    ])
+  })
+
+  it("confirms an example DiDi price retyped with the same amount as Mostrador", () => {
+    const product = buildBanderilla()
+    const typed = { ...toProductFormValues(product), typedDidiPrices: [SENCILLA_QUESO] }
+
+    expect(planProductSave(product, typed).variantEdits).toEqual([
+      { variantId: SENCILLA_QUESO, version: 1, [CHANNEL.didiFood]: toCents(40) },
+    ])
+  })
+
+  it("never sends an untouched example DiDi price of a simple product", () => {
+    const product = buildSimpleProduct()
+
+    const plan = planProductSave(
+      product,
+      withCell(toProductFormValues(product), product.id, { counter: "48" }),
+    )
+
+    expect(plan.variantEdits).toEqual([
+      { variantId: product.id, version: 1, [CHANNEL.counter]: toCents(48) },
+    ])
+  })
+
+  it("sends a confirmed DiDi price only when its amount changed", () => {
+    const product = buildSimpleProduct({
+      variants: [buildEditorVariant({ placeholderPrices: [] })],
     })
+    const typed = { ...toProductFormValues(product), typedDidiPrices: [product.id] }
+
+    expect(planProductSave(product, typed).variantEdits).toEqual([])
+    expect(
+      planProductSave(product, withCell(typed, product.id, { didiFood: "50" })).variantEdits,
+    ).toEqual([{ variantId: product.id, version: 1, [CHANNEL.didiFood]: toCents(50) }])
   })
 
   it("sets a manual cost and clears one back to unknown", () => {
@@ -100,9 +137,7 @@ describe("planProductSave", () => {
       planProductSave(costed, withCell(toProductFormValues(costed), product.id, { cost: " " }))
         .variantEdits[0],
     ).toMatchObject({ costCents: null })
-    expect(cleared.variantEdits).toEqual([
-      { variantId: product.id, version: 1, [CHANNEL.didiFood]: toCents(45) },
-    ])
+    expect(cleared.variantEdits).toEqual([])
   })
 
   it("patches only the product fields that changed", () => {
