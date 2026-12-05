@@ -17,4 +17,5 @@ export { type SyncDependencies, SyncProvider, useOutbox } from "./providers/sync
 export { useRelabelLocalDevice } from "./queries/device-mutations"
 export { OfflineSyncSection } from "./sections/offline-sync-section"
 export type { EnqueuedOrder, ExpenseDraft, OrderDraft, VoidDraft } from "./types/drafts"
-export type { RecordStore } from "./types/stores"
+export { LOCAL_ORDER_SYNC_STATE, type LocalOrder } from "./types/local-order"
+export type { LocalOrderStore, RecordStore } from "./types/stores"

@@ -102,7 +102,7 @@ export const EXPENSES_COPY = {
   },
   toasts: {
     recorded: "Gasto registrado",
-    recordedDescription: "Se sincroniza en cuanto haya conexión.",
+    recordedDescription: "Quedó guardado en este dispositivo y se sincroniza solo.",
     saved: "Cambios guardados",
     deleted: "Gasto eliminado",
     deleteFailed: "No se pudo eliminar el gasto. Revisa tu conexión.",

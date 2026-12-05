@@ -2,6 +2,7 @@ import type { Dexie } from "dexie"
 import type { KyInstance } from "ky"
 import type { Clock, DeviceStatusStores, NetworkStatusSource } from "@/features/shared"
 import type { SyncDependencies } from "../providers/sync-provider"
+import type { LocalOrderStore } from "../types/stores"
 import type { FocusSource } from "../types/triggers"
 import type { RandomSource } from "./backoff"
 import { timerScheduler } from "./browser-triggers"
@@ -32,6 +33,8 @@ export interface SyncWiring {
 export interface SyncFeatureDependencies {
   sync: SyncDependencies
   localTickets: LocalTicketSource
+  // This device's sales by business date, for Pedidos (#13).
+  localOrders: LocalOrderStore
   database: MiseDatabase
 }
 
@@ -68,9 +71,7 @@ export function createSyncDependencies(wiring: SyncWiring): SyncFeatureDependenc
     status: stores.sync,
     clock,
   })
-  const localTickets = createLocalTicketSource({
-    localOrders: createDexieLocalOrderStore(database),
-    clock,
-  })
-  return { sync: { outbox, engine, devices, network }, localTickets, database }
+  const localOrders = createDexieLocalOrderStore(database)
+  const localTickets = createLocalTicketSource({ localOrders, clock })
+  return { sync: { outbox, engine, devices, network }, localTickets, localOrders, database }
 }

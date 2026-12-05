@@ -36,7 +36,10 @@ export function createDexieOutboxStore(database: MiseDatabase): OutboxStore {
         const { event } = parsed
         await outbox.add(parsed)
         if (event.type === SYNC_EVENT_TYPE.orderVoided) {
-          await localOrders.update(event.orderId, { voidedAt: event.voidedAt })
+          await localOrders.update(event.orderId, {
+            voidedAt: event.voidedAt,
+            voidReason: event.reason,
+          })
         }
       }),
     addExpense: async (entry) => {

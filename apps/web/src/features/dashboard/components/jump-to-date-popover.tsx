@@ -6,8 +6,8 @@ import { Calendar } from "@workspace/ui/components/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@workspace/ui/components/popover"
 import { useState } from "react"
 import { es } from "react-day-picker/locale"
+import { fromCalendarDate, toCalendarDate } from "@/features/shared"
 import { DASHBOARD_COPY } from "../constants/copy"
-import { fromCalendarDate, toCalendarDate } from "../helpers/calendar-date"
 
 interface JumpToDatePopoverProps {
   selected: BusinessDate

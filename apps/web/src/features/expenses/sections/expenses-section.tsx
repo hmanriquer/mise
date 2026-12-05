@@ -5,10 +5,10 @@ import { Button } from "@workspace/ui/components/button"
 import { type ReactNode, useState } from "react"
 import {
   canGoForward,
+  type DashboardPeriod,
   formatPeriodLabel,
   PeriodStepper,
   PeriodToggle,
-  type PeriodView,
   resolvePeriodView,
   searchForNext,
   searchForPeriod,
@@ -31,7 +31,7 @@ interface ExpensesSectionProps {
   search: ExpensesSearch
   onSearchChange: (search: ExpensesSearch) => void
   // The "Exportar CSV" menu (#20) goes here, next to the period controls, as in the mock.
-  exportMenu?: (view: PeriodView) => ReactNode
+  exportMenu?: (period: DashboardPeriod) => ReactNode
 }
 
 // The period, filter and page live in the URL; the overlays are local state over the list.
@@ -39,6 +39,7 @@ export function ExpensesSection({ search, onSearchChange, exportMenu }: Expenses
   const today = toBusinessDate(useClock().now())
   const view = resolvePeriodView(search, today)
   const query = toExpenseListQuery(view, search.category, search.page ?? FIRST_PAGE)
+  const periodLabel = formatPeriodLabel(view.period, view.range, today)
   const offline = useSyncStatus().phase === SYNC_PHASE.offline
   const [editor, setEditor] = useState<ExpenseEditor>(CLOSED_EDITOR)
   const [deleteTarget, setDeleteTarget] = useState<Expense | null>(null)
@@ -49,7 +50,7 @@ export function ExpensesSection({ search, onSearchChange, exportMenu }: Expenses
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-6">
       <ExpensesHeader
-        periodLabel={formatPeriodLabel(view.period, view.range, today)}
+        periodLabel={periodLabel}
         controls={
           <>
             <PeriodToggle
@@ -61,7 +62,7 @@ export function ExpensesSection({ search, onSearchChange, exportMenu }: Expenses
               onPrevious={() => goToPeriod(searchForPrevious(view, today))}
               onNext={() => goToPeriod(searchForNext(view, today))}
             />
-            {exportMenu?.(view)}
+            {exportMenu?.({ range: view.range, label: periodLabel })}
             <Button className="min-h-11" onClick={() => setEditor(startCreating())}>
               <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2} data-icon="inline-start" />
               {EXPENSES_COPY.register}

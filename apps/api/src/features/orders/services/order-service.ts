@@ -1,13 +1,22 @@
 import {
+  ORDER_STATUS,
   ORDERS_PAGE_SIZE,
   type OrderDetail,
   type OrderListQuery,
   type OrderListResponse,
+  type OrderListTotals,
+  type OrderStatus,
   toPageInfo,
 } from "@workspace/contracts"
 import { toPageWindow } from "../../shared"
 import { toOrderDetail, toOrderSummary } from "../helpers/to-order-response"
 import type { OrderRepository } from "../repositories/order-repository"
+
+const ITEMS_BY_STATUS: Record<OrderStatus, (totals: OrderListTotals) => number> = {
+  [ORDER_STATUS.active]: (totals) => totals.orderCount,
+  [ORDER_STATUS.voided]: (totals) => totals.voidedCount,
+  [ORDER_STATUS.all]: (totals) => totals.orderCount + totals.voidedCount,
+}
 
 type OrderServiceDependencies = { orders: OrderRepository }
 
@@ -15,13 +24,11 @@ type OrderServiceDependencies = { orders: OrderRepository }
 export function createOrderService({ orders }: OrderServiceDependencies) {
   return {
     async list({ page, ...filters }: OrderListQuery): Promise<OrderListResponse> {
-      const { totalItems, rows } = await orders.listPage(
-        filters,
-        toPageWindow(page, ORDERS_PAGE_SIZE),
-      )
+      const { totals, rows } = await orders.listPage(filters, toPageWindow(page, ORDERS_PAGE_SIZE))
       return {
-        ...toPageInfo(page, ORDERS_PAGE_SIZE, totalItems),
+        ...toPageInfo(page, ORDERS_PAGE_SIZE, ITEMS_BY_STATUS[filters.status](totals)),
         items: rows.map(toOrderSummary),
+        totals,
       }
     },
 
