@@ -16,6 +16,7 @@ import {
   sessionRoutes,
 } from "./features/auth"
 import { catalogRoutes } from "./features/catalog"
+import { deviceRoutes } from "./features/devices"
 import { healthRoutes } from "./features/health"
 import { reportRoutes } from "./features/reports"
 import {
@@ -24,6 +25,7 @@ import {
   databaseMiddleware,
   envMiddleware,
 } from "./features/shared"
+import { syncRoutes } from "./features/sync"
 
 const ANY_SUBPATH = "/*"
 const AUTH_ROUTES = `${AUTH_PATH_PREFIX}${ANY_SUBPATH}`
@@ -45,3 +47,5 @@ app.route(API_VERSION_PREFIX, bootstrapRoutes)
 app.route(API_VERSION_PREFIX, sessionRoutes)
 app.route(API_VERSION_PREFIX, catalogRoutes)
 app.route(API_VERSION_PREFIX, reportRoutes)
+app.route(API_VERSION_PREFIX, deviceRoutes)
+app.route(API_VERSION_PREFIX, syncRoutes)
