@@ -78,6 +78,11 @@ export function createExpenseService({ expenses, clock, idGenerator }: ExpenseSe
       }
     },
 
+    // Null when the expense does not exist or was deleted.
+    find(id: string): Promise<Expense | null> {
+      return expenses.findLive(id)
+    },
+
     async update(id: string, request: UpdateExpenseRequest): Promise<UpdateExpenseResult> {
       const current = await loadAt(id, request.version)
       if ("outcome" in current) {

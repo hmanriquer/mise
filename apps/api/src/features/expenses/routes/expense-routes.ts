@@ -25,6 +25,13 @@ export const expenseRoutes = new Hono<AppEnv>()
     }
     return c.json(await expenseServiceFrom(c.var).list(query.data), HTTP_STATUS.ok)
   })
+  .get(EXPENSE_PATH, async (c) => {
+    const expense = await expenseServiceFrom(c.var).find(c.req.param("id"))
+    if (expense === null) {
+      return c.json({ error: EXPENSE_ERROR.notFound }, HTTP_STATUS.notFound)
+    }
+    return c.json(expense, HTTP_STATUS.ok)
+  })
   .patch(EXPENSE_PATH, async (c) => {
     const request = updateExpenseRequestSchema.safeParse(await c.req.json().catch(() => null))
     if (!request.success) {

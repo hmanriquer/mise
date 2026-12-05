@@ -6,6 +6,8 @@ import {
   catalogSnapshotSchema,
   createApiCatalogGateway,
 } from "@/features/catalog"
+import { DASHBOARD_QUERY_KEYS } from "@/features/dashboard"
+import { EXPENSES_QUERY_KEYS } from "@/features/expenses"
 import { HOME_QUERY_KEYS } from "@/features/home"
 import { type PrinterConfigStore, printerConfigSchema } from "@/features/printing"
 import { type DeviceStatusStores, type NetworkStatusSource, systemClock } from "@/features/shared"
@@ -52,9 +54,12 @@ export function createOfflineDependencies({
     clock: systemClock,
     random: Math.random,
     // Inicio's totals add queued sales on top of the server's summary, so both refresh.
+    // A synced expense joins the Gastos list and its "Insumos por consumir" (the tablero's report).
     onLocalDataChanged: () => {
       void queryClient.invalidateQueries({ queryKey: HOME_QUERY_KEYS.localTickets })
       void queryClient.invalidateQueries({ queryKey: HOME_QUERY_KEYS.daySummary })
+      void queryClient.invalidateQueries({ queryKey: EXPENSES_QUERY_KEYS.all })
+      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all })
     },
   })
   const catalog: CatalogDependencies = {
