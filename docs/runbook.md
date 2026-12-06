@@ -37,7 +37,7 @@ For local dev, copy `apps/api/.dev.vars.example` to `apps/api/.dev.vars` and fil
 
 1. Sign wrangler in: `pnpm --filter api exec wrangler login`.
 2. Create the database (once): `pnpm --filter api exec wrangler d1 create mise`. Leave `wrangler.jsonc` as it is: it binds by name.
-3. Create a Cloudflare API token for CI with **Workers Scripts: Edit** and **D1: Edit** on the account (the "Edit Cloudflare Workers" template plus D1). **(To verify:** the minimal permission set that lets `wrangler deploy` and `d1 migrations apply` pass.)
+3. Create a Cloudflare API token for CI: My Profile → API Tokens → Create Token → the **"Edit Cloudflare Workers"** template, then **add Account → D1 → Edit** (the template does not include it) and limit Account Resources to this account. Verified with the first production deploy on 2026-12-06. Without D1 → Edit, the "Apply D1 migrations" step fails with `Authentication error [code: 10000]` on `/accounts/<id>/d1/database/mise`; "Verify token" in the dashboard still says the token is active, because it does not check permissions.
 4. Set the repository secrets and variable:
 
    ```bash
