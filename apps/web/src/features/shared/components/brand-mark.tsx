@@ -1,18 +1,11 @@
-import { SpadesIcon } from "@hugeicons/core-free-icons"
-import { HugeiconsIcon } from "@hugeicons/react"
 import { cn } from "@workspace/ui/lib/utils"
+import { BRAND_LOGO_PATH } from "../constants/brand"
 import { SHARED_COPY } from "../constants/copy"
 
+// Decorative: the business name always sits next to it.
 export function BrandIcon({ className }: { className?: string }) {
   return (
-    <div
-      className={cn(
-        "flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground",
-        className,
-      )}
-    >
-      <HugeiconsIcon icon={SpadesIcon} strokeWidth={2} aria-hidden />
-    </div>
+    <img src={BRAND_LOGO_PATH} alt="" className={cn("size-10 shrink-0 rounded-full", className)} />
   )
 }
 
