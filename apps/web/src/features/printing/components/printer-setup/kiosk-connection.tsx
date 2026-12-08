@@ -20,7 +20,7 @@ interface KioskConnectionProps {
   onPrintTest: () => void
 }
 
-// Windows: the POS58 is the default printer, so there is nothing to pair; only a test print.
+// Windows: the printer is chosen in Chrome's print dialog (Elegir impresora), so there is nothing to pair; only a test print.
 export function KioskConnection({ phase, printingTest, onPrintTest }: KioskConnectionProps) {
   return (
     <Item variant="outline">

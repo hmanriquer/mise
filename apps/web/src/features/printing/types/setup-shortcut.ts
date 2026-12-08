@@ -5,3 +5,8 @@ export const SETUP_SHORTCUT = {
 } as const
 
 export type SetupShortcut = (typeof SETUP_SHORTCUT)[keyof typeof SETUP_SHORTCUT]
+
+export interface SetupStep {
+  text: string
+  shortcut?: SetupShortcut
+}

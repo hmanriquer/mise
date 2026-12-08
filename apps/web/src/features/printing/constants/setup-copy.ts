@@ -1,6 +1,6 @@
 import { PRINTER_PHASE, type PrinterPhase } from "@/features/shared"
 import { PRINTER_ADAPTER, type PrinterAdapter } from "../types/printer-config"
-import { SETUP_SHORTCUT, type SetupShortcut } from "../types/setup-shortcut"
+import { SETUP_SHORTCUT, type SetupShortcut, type SetupStep } from "../types/setup-shortcut"
 import { TICKET_KIND, type TicketKind } from "../types/ticket-document"
 
 // Ajustes → Impresora (#12) and the 58 mm preview Ajustes shares with Negocio y tickets (#19).
@@ -88,10 +88,7 @@ export const PRINTER_SETUP_COPY = {
         },
       ],
     },
-  } satisfies Record<
-    PrinterAdapter,
-    { title: string; items: readonly { text: string; shortcut?: SetupShortcut }[] }
-  >,
+  } satisfies Record<PrinterAdapter, { title: string; items: readonly SetupStep[] }>,
   shortcuts: {
     [SETUP_SHORTCUT.kioskPrinting]: {
       label: "Acceso directo de impresión directa",

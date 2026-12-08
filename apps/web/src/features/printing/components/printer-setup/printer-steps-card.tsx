@@ -4,15 +4,9 @@ import { Button } from "@workspace/ui/components/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card"
 import { PRINTER_SETUP_COPY } from "../../constants/setup-copy"
 import type { PrinterAdapter } from "../../types/printer-config"
-import type { SetupShortcut } from "../../types/setup-shortcut"
+import type { SetupShortcut, SetupStep } from "../../types/setup-shortcut"
 
 const COPY = PRINTER_SETUP_COPY
-
-// The copy keeps literal per-platform item types; the card reads them through one shape.
-interface SetupStep {
-  text: string
-  shortcut?: SetupShortcut
-}
 
 interface ShortcutRowProps {
   kind: SetupShortcut
