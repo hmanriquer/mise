@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { PRINTING_COPY } from "../constants/copy"
 import { SAMPLE_TICKET_ORDER } from "../constants/sample-ticket"
-import { kioskShortcutTarget } from "../helpers/kiosk-shortcut"
+import { kioskShortcutTarget, printerChoiceShortcutTarget } from "../helpers/kiosk-shortcut"
 import { sampleTicketHtml } from "../helpers/sample-ticket"
 import { PRINTER_ADAPTER } from "../types/printer-config"
 import { TICKET_KIND } from "../types/ticket-document"
@@ -13,6 +13,14 @@ describe("kioskShortcutTarget", () => {
   it("opens Mise at this origin in its own Chrome profile with silent printing", () => {
     expect(kioskShortcutTarget("https://mise.example.workers.dev")).toBe(
       'chrome.exe --user-data-dir="C:\\Mise\\chrome" --kiosk-printing --app=https://mise.example.workers.dev/',
+    )
+  })
+})
+
+describe("printerChoiceShortcutTarget", () => {
+  it("opens the same profile and origin without silent printing so Chrome shows its printer dialog", () => {
+    expect(printerChoiceShortcutTarget("https://mise.example.workers.dev")).toBe(
+      'chrome.exe --user-data-dir="C:\\Mise\\chrome" --app=https://mise.example.workers.dev/',
     )
   })
 })

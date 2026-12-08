@@ -2,6 +2,7 @@
 
 - **Status:** Proposed. The decision below is Hamed's; the hardware run has not happened yet. Every `—` in this document is filled in from the spike, and the status moves to Accepted once Hamed approves it.
 - **Date:** 2026-11-26
+- **Update 2026-12-07:** printer chosen in Chrome's dialog (Elegir impresora), not the Windows default.
 - **Issue:** #4 (spike). #12 implements the result.
 
 ## Context
@@ -18,7 +19,7 @@ One `PrinterTransport` interface with two implementations, chosen per device:
 
 | Device | Transport | How it prints |
 | --- | --- | --- |
-| Windows PC | `KioskBrowserPrintTransport` | A 58 mm HTML ticket through `window.print()`, in Chrome or Edge started with `--kiosk-printing` (no dialog), with the vendor driver and the POS58 as the Windows default printer. No Zadig, no WinUSB. |
+| Windows PC | `KioskBrowserPrintTransport` | A 58 mm HTML ticket through `window.print()`, in Chrome or Edge started with `--kiosk-printing` (no dialog), with the vendor driver and the printer chosen once in Chrome's dialog. No Zadig, no WinUSB. |
 | Android tablet | `WebUsbTransport` | Raw ESC/POS bytes from `@point-of-sale/receipt-printer-encoder` sent to the printer's bulk OUT endpoint. |
 
 - **Code page:** — (pick from the results below: CP850, CP858, WPC1252, or the raster fallback).
@@ -41,7 +42,7 @@ Page buttons: **Vincular impresora**, **Ticket de prueba** (bold, double size, a
 
 ## Windows setup (to verify)
 
-1. Install the vendor driver. In *Printers & scanners*, set the POS58 as the **default printer** and turn off *Let Windows manage my default printer*.
+1. Install the vendor driver. The POS58 does not have to be the Windows default printer: the printer is chosen in step 4 through the *Elegir impresora* shortcut.
 2. Driver preferences: paper size — (expected "58 x 3276 mm" or similar), orientation portrait. Record any "paper saving" or "feed after print" option.
 3. Create a shortcut whose **Target** is one of:
    ```
@@ -50,8 +51,9 @@ Page buttons: **Vincular impresora**, **Ticket de prueba** (bold, double size, a
    ```
    "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --user-data-dir="C:\Mise\edge" --kiosk-printing --app=https://<host>/
    ```
+   Create a second shortcut with the same target but without `--kiosk-printing`, named *Elegir impresora* (step 4).
    The dedicated `--user-data-dir` matters: `--kiosk-printing` is ignored when a browser process for the same profile is already running (background apps in Chrome, *Startup boost* in Edge).
-4. Before the first kiosk run, open the same profile **without** the flag and print once by hand: destination POS58, margins *None*, scale 100 %, *Headers and footers* off. Chrome keeps these settings for the profile and kiosk printing reuses them.
+4. Before the first kiosk run, open the *Elegir impresora* shortcut (same target and profile, **without** `--kiosk-printing`) and print once by hand: destination POS58, margins *None*, scale 100 %, *Headers and footers* off. Chrome keeps these settings and the last used printer for the profile (the policy `PrintPreviewUseSystemDefaultPrinter` is off by default) and kiosk printing reuses them. To change the printer later, repeat this step.
 
 ## Android setup (to verify)
 
@@ -91,15 +93,16 @@ Pass / Fail / n.a., with a photo for every printed result.
 | W4 | Windows + Chrome + kiosk | Blank paper fed after the ticket (mm) | — | — |
 | W5 | Windows + Edge + kiosk | W1–W4 repeated | — | — |
 | W6 | Windows + Chrome + WebUSB | Confirms "Access denied" with the vendor driver (expected fail) | — | n.a. |
+| W7 | Windows + Chrome + kiosk | Silent print goes to the printer chosen in «Elegir impresora», not the Windows default | — | n.a. |
 
 ## Risks
 
 - **Silent failure on Windows.** `window.print()` reports nothing: the page cannot tell whether the ticket printed, so the "No se pudo imprimir" toast can only fire on WebUSB. The kiosk path needs another signal (the owner sees no ticket and taps "Reintentar").
 - **Kiosk flag ignored** if the browser is already running for that profile, or if someone opens the app from a normal shortcut. Then the print dialog appears. The dedicated profile and a single desktop shortcut are the mitigation.
-- **Wrong printer.** Kiosk printing goes to the default (or last used) printer. A Windows update or a new printer can change it.
+- **Wrong printer.** Premise (to verify on the real PC, W7): Chrome's print preview starts on the most recently used printer of the profile, unless the `PrintPreviewUseSystemDefaultPrinter` policy is on. Expected (to verify, W7): kiosk printing goes there, so the silent print goes to the printer chosen in the *Elegir impresora* shortcut, not the Windows default, and choosing another printer there changes it. The risk: the chosen printer is removed or renamed (driver reinstall, Windows update) or the profile is reset, and Chrome falls back to the Windows default; on Windows a wrong-printer ticket is silent. If W7 fails, fall back to the POS58 as the Windows default printer (the previous setup).
 - **Code page mismatch.** Clone firmware may not follow the POS-5890 table. Then #12 uses a custom `codepageMapping` or the raster fallback, which is slower to send and prints more slowly.
 - **Pairing lost on Android** if the printer reports no serial number, or after a Chrome data wipe. Re-pairing must stay one tap from the printer setup page (#12).
-- **Origin change.** Moving from `*.workers.dev` to `espadas.lat` drops the WebUSB pairing and needs a new kiosk shortcut URL.
+- **Origin change.** Moving from `*.workers.dev` to `espadas.lat` drops the WebUSB pairing and needs new shortcut URLs (kiosk and *Elegir impresora*) and the printer chosen again.
 
 ## Consequences
 

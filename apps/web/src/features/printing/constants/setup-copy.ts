@@ -1,5 +1,6 @@
 import { PRINTER_PHASE, type PrinterPhase } from "@/features/shared"
 import { PRINTER_ADAPTER, type PrinterAdapter } from "../types/printer-config"
+import { SETUP_SHORTCUT, type SetupShortcut, type SetupStep } from "../types/setup-shortcut"
 import { TICKET_KIND, type TicketKind } from "../types/ticket-document"
 
 // Ajustes → Impresora (#12) and the 58 mm preview Ajustes shares with Negocio y tickets (#19).
@@ -23,14 +24,16 @@ export const PRINTER_SETUP_COPY = {
     [PRINTER_PHASE.printDialogShown]: "Con diálogo",
   } satisfies Record<PrinterPhase, string>,
   kiosk: {
-    title: "POS58 · impresora predeterminada de Windows",
+    title: "Impresión directa · la impresora que elegiste en Chrome",
     hint: {
-      [PRINTER_PHASE.ready]: "Imprime sin diálogo cuando abres Mise con el acceso directo.",
-      [PRINTER_PHASE.unavailable]: "Imprime sin diálogo cuando abres Mise con el acceso directo.",
+      [PRINTER_PHASE.ready]:
+        "Imprime sin diálogo cuando abres Mise con el acceso directo de impresión directa. Para cambiar de impresora, sigue los pasos de abajo.",
+      [PRINTER_PHASE.unavailable]:
+        "Imprime sin diálogo cuando abres Mise con el acceso directo de impresión directa. Para cambiar de impresora, sigue los pasos de abajo.",
       [PRINTER_PHASE.needsReconnect]:
         "El último ticket no salió. Revisa la impresora y prueba otra vez.",
       [PRINTER_PHASE.printDialogShown]:
-        "Se abrió el diálogo de impresión. Abre Mise con el acceso directo de abajo.",
+        "Se abrió el diálogo de impresión. Abre Mise con el acceso directo de impresión directa.",
     } satisfies Record<PrinterPhase, string>,
   },
   usb: {
@@ -59,21 +62,43 @@ export const PRINTER_SETUP_COPY = {
     [PRINTER_ADAPTER.kioskBrowserPrint]: {
       title: "Pasos en Windows",
       items: [
-        "Instala el controlador de la POS58 y márcala como impresora predeterminada. Apaga «Permitir que Windows administre mi impresora predeterminada».",
-        "Abre Mise siempre con el acceso directo de impresión directa:",
-        "La primera vez, imprime una prueba a mano desde ese perfil: márgenes Ninguno, escala 100 %, sin encabezados ni pies.",
+        { text: "Conecta la impresora e instala su controlador en Windows." },
+        {
+          text: "Abre Mise siempre con el acceso directo de impresión directa:",
+          shortcut: SETUP_SHORTCUT.kioskPrinting,
+        },
+        {
+          text: "Para elegir o cambiar la impresora, cierra Mise y ábrelo con el acceso directo «Elegir impresora»:",
+          shortcut: SETUP_SHORTCUT.printerChoice,
+        },
+        {
+          text: "Toca «Imprimir prueba». En el diálogo elige la impresora, márgenes Ninguno, escala 100 % y sin encabezados ni pies. Imprime, cierra esa ventana y vuelve a abrir Mise con el acceso directo de impresión directa.",
+        },
       ],
     },
     [PRINTER_ADAPTER.webUsb]: {
       title: "Pasos en la tablet Android",
       items: [
-        "Conecta la impresora con un adaptador USB OTG. La impresora usa su propio cargador.",
-        "Abre Mise en Chrome (la app instalada desde Chrome también sirve).",
-        "Toca «Conectar impresora» y elige la POS58. Mise la recuerda: si desconectas el cable, se vuelve a enlazar sola o te pide «Reconectar».",
+        {
+          text: "Conecta la impresora con un adaptador USB OTG. La impresora usa su propio cargador.",
+        },
+        { text: "Abre Mise en Chrome (la app instalada desde Chrome también sirve)." },
+        {
+          text: "Toca «Conectar impresora» y elige la POS58. Mise la recuerda: si desconectas el cable, se vuelve a enlazar sola o te pide «Reconectar».",
+        },
       ],
     },
-  } satisfies Record<PrinterAdapter, { title: string; items: readonly string[] }>,
-  shortcutLabel: "Acceso directo de impresión directa",
+  } satisfies Record<PrinterAdapter, { title: string; items: readonly SetupStep[] }>,
+  shortcuts: {
+    [SETUP_SHORTCUT.kioskPrinting]: {
+      label: "Acceso directo de impresión directa",
+      copy: "Copiar acceso directo de impresión directa",
+    },
+    [SETUP_SHORTCUT.printerChoice]: {
+      label: "Acceso directo «Elegir impresora»",
+      copy: "Copiar acceso directo «Elegir impresora»",
+    },
+  } satisfies Record<SetupShortcut, { label: string; copy: string }>,
   copyShortcut: "Copiar",
   shortcutCopied: "Acceso directo copiado",
   preview: {
