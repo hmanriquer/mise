@@ -11,6 +11,7 @@ import {
   TICKET_TEXT_SIZE,
   type TicketAlignment,
   type TicketFeedBlock,
+  type TicketLogoBlock,
   type TicketSeparatorBlock,
   type TicketTextBlock,
   type TicketTextSize,
@@ -79,4 +80,8 @@ export function separatorBlock(): TicketSeparatorBlock {
 
 export function tearFeedBlock(): TicketFeedBlock {
   return { kind: TICKET_BLOCK_KIND.feed, lines: TICKET_TEAR_FEED_LINES }
+}
+
+export function logoBlock(): TicketLogoBlock {
+  return { kind: TICKET_BLOCK_KIND.logo }
 }

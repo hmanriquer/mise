@@ -12,6 +12,7 @@ import type { TicketProfile } from "../types/ticket-profile"
 import { formatTicketDateTime } from "./format-ticket-date"
 import {
   indentedTextBlocks,
+  logoBlock,
   optionalTextBlocks,
   pairBlocks,
   separatorBlock,
@@ -25,6 +26,7 @@ const CENTERED = { alignment: TICKET_ALIGNMENT.center }
 
 function headerBlocks(profile: TicketProfile): TicketBlock[] {
   return [
+    logoBlock(),
     ...textBlocks(profile.name, { ...CENTERED, size: TICKET_TEXT_SIZE.large, emphasis: true }),
     ...optionalTextBlocks(profile.tagline, CENTERED),
     ...optionalTextBlocks(profile.ticketHeader, CENTERED),

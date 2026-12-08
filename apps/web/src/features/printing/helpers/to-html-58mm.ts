@@ -8,6 +8,7 @@ import {
   HTML_TICKET_PRINTABLE_WIDTH_MM,
 } from "../constants/html-ticket"
 import { TICKET_SEPARATOR_LINE } from "../constants/ticket-layout"
+import { TICKET_LOGO_PNG_DATA_URL } from "../constants/ticket-logo"
 import {
   TICKET_ALIGNMENT,
   TICKET_BLOCK_KIND,
@@ -20,6 +21,7 @@ import {
 const BLANK_LINE = " "
 const LINE_CLASS = "line"
 const EMPHASIS_CLASS = "emphasis"
+const LOGO_CLASS = "logo"
 
 const HTML_ESCAPES: Record<string, string> = {
   "&": "&amp;",
@@ -42,6 +44,8 @@ const TICKET_STYLE = [
   ),
   `.${TICKET_TEXT_SIZE.large} { font-size: ${HTML_TICKET_LARGE_FONT_SIZE_MM}mm; }`,
   `.${EMPHASIS_CLASS} { font-weight: bold; }`,
+  // The logo PNG is exactly the print head's width, in dots; pixelated keeps its 1-bit edges.
+  `.${LOGO_CLASS} { display: block; width: ${HTML_TICKET_PRINTABLE_WIDTH_MM}mm; image-rendering: pixelated; }`,
 ].join("\n")
 
 function escapeHtml(text: string): string {
@@ -63,6 +67,10 @@ function blockHtml(block: TicketBlock): string {
   }
   if (block.kind === TICKET_BLOCK_KIND.separator) {
     return lineHtml(TICKET_SEPARATOR_LINE)
+  }
+  if (block.kind === TICKET_BLOCK_KIND.logo) {
+    // Inline, so the print frame never waits on the network or the service worker.
+    return `<img class="${LOGO_CLASS}" src="${TICKET_LOGO_PNG_DATA_URL}" alt="">`
   }
   return Array.from({ length: block.lines }, () => lineHtml(BLANK_LINE)).join("\n")
 }

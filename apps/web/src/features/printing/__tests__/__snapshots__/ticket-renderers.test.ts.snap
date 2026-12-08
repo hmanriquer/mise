@@ -112,6 +112,7 @@ body { width: 48mm; font-family: "Courier New", Courier, monospace; font-size: 2
 .right { text-align: right; }
 .large { font-size: 4.8mm; }
 .emphasis { font-weight: bold; }
+.logo { display: block; width: 48mm; image-rendering: pixelated; }
 </style></head>
 <body>
 <p class="line center normal emphasis">COMANDA</p>
@@ -149,6 +150,7 @@ body { width: 48mm; font-family: "Courier New", Courier, monospace; font-size: 2
 .right { text-align: right; }
 .large { font-size: 4.8mm; }
 .emphasis { font-weight: bold; }
+.logo { display: block; width: 48mm; image-rendering: pixelated; }
 </style></head>
 <body>
 <p class="line center large emphasis">Reina de Espadas</p>
@@ -190,6 +192,7 @@ body { width: 48mm; font-family: "Courier New", Courier, monospace; font-size: 2
 .right { text-align: right; }
 .large { font-size: 4.8mm; }
 .emphasis { font-weight: bold; }
+.logo { display: block; width: 48mm; image-rendering: pixelated; }
 </style></head>
 <body>
 <p class="line center normal emphasis">COMANDA</p>

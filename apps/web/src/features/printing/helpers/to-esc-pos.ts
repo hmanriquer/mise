@@ -2,6 +2,7 @@ import ReceiptPrinterEncoder from "@point-of-sale/receipt-printer-encoder"
 import {
   ESC_POS_CODE_PAGE,
   ESC_POS_LARGE_SCALE,
+  ESC_POS_LOGO_DITHER,
   ESC_POS_NORMAL_SCALE,
   ESC_POS_PRINTER_MODEL,
 } from "../constants/esc-pos"
@@ -14,6 +15,7 @@ import {
   type TicketTextBlock,
   type TicketTextSize,
 } from "../types/ticket-document"
+import { ticketLogoPixels } from "./ticket-logo-pixels"
 
 const SCALE_BY_SIZE = {
   [TICKET_TEXT_SIZE.normal]: ESC_POS_NORMAL_SCALE,
@@ -29,6 +31,12 @@ function writePlainLine(encoder: ReceiptPrinterEncoder, text: string) {
   encoder.align("left").bold(false).size(ESC_POS_NORMAL_SCALE, ESC_POS_NORMAL_SCALE).line(text)
 }
 
+// The logo spans the whole print head, so it needs no alignment (clones ignore it for images).
+function writeLogo(encoder: ReceiptPrinterEncoder) {
+  const logo = ticketLogoPixels()
+  encoder.image(logo, logo.width, logo.height, ESC_POS_LOGO_DITHER)
+}
+
 function writeBlock(encoder: ReceiptPrinterEncoder, block: TicketBlock) {
   if (block.kind === TICKET_BLOCK_KIND.text) {
     writeText(encoder, block)
@@ -36,6 +44,10 @@ function writeBlock(encoder: ReceiptPrinterEncoder, block: TicketBlock) {
   }
   if (block.kind === TICKET_BLOCK_KIND.separator) {
     writePlainLine(encoder, TICKET_SEPARATOR_LINE)
+    return
+  }
+  if (block.kind === TICKET_BLOCK_KIND.logo) {
+    writeLogo(encoder)
     return
   }
   encoder.newline(block.lines)

@@ -11,7 +11,8 @@
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "ticket-logo": "node scripts/build-ticket-logo.mjs"
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.28",

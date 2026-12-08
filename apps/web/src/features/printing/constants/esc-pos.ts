@@ -8,3 +8,6 @@ export const ESC_POS_CODE_PAGE = "cp850"
 
 export const ESC_POS_NORMAL_SCALE = 1
 export const ESC_POS_LARGE_SCALE = 2
+
+// The logo is already 1-bit, so a plain threshold keeps every dot exactly as drawn.
+export const ESC_POS_LOGO_DITHER = "threshold"

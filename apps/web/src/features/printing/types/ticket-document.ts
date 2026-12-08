@@ -27,6 +27,7 @@ export const TICKET_BLOCK_KIND = {
   text: "text",
   separator: "separator",
   feed: "feed",
+  logo: "logo",
 } as const
 
 // One printed line. The builders wrap text, so `text` always fits its size's line width.
@@ -47,7 +48,12 @@ export interface TicketFeedBlock {
   lines: number
 }
 
-export type TicketBlock = TicketTextBlock | TicketSeparatorBlock | TicketFeedBlock
+// The business logo, as 1-bit line art the full width of the print head (constants/ticket-logo).
+export interface TicketLogoBlock {
+  kind: typeof TICKET_BLOCK_KIND.logo
+}
+
+export type TicketBlock = TicketTextBlock | TicketSeparatorBlock | TicketFeedBlock | TicketLogoBlock
 
 // What a ticket says, independent of how it reaches paper (HTML or ESC/POS).
 export interface TicketDocument {

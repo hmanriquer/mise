@@ -3,7 +3,12 @@ import { describe, expect, it } from "vitest"
 import { PRINTING_COPY } from "../constants/copy"
 import { buildCustomerTicket } from "../helpers/build-customer-ticket"
 import { buildKitchenTicket } from "../helpers/build-kitchen-ticket"
-import { TICKET_BLOCK_KIND, TICKET_KIND, TICKET_TEXT_SIZE } from "../types/ticket-document"
+import {
+  TICKET_BLOCK_KIND,
+  TICKET_KIND,
+  TICKET_TEXT_SIZE,
+  type TicketDocument,
+} from "../types/ticket-document"
 import {
   buildCashCounterOrder,
   buildDidiOrder,
@@ -123,6 +128,23 @@ describe("reprint", () => {
     expect(ticketLines(buildKitchenTicket(order, reprint))[0]).toBe(COPY.reprint)
     expect(ticketLines(buildCustomerTicket(order, buildProfile(), reprint))[0]).toBe(COPY.reprint)
     expect(ticketLines(buildKitchenTicket(order))).not.toContain(COPY.reprint)
+  })
+})
+
+describe("logo", () => {
+  it("heads the customer ticket with the logo, after REIMPRESIÓN on a reprint", () => {
+    const order = buildCashCounterOrder()
+    const kinds = (doc: TicketDocument) => doc.blocks.map((block) => block.kind)
+
+    expect(kinds(buildCustomerTicket(order, buildProfile()))[0]).toBe(TICKET_BLOCK_KIND.logo)
+    const reprint = kinds(buildCustomerTicket(order, buildProfile(), { reprint: true }))
+    expect(reprint.indexOf(TICKET_BLOCK_KIND.logo)).toBe(1)
+  })
+
+  it("keeps the kitchen ticket free of it", () => {
+    const blocks = buildKitchenTicket(buildDidiOrder()).blocks
+
+    expect(blocks.map((block) => block.kind)).not.toContain(TICKET_BLOCK_KIND.logo)
   })
 })
 
