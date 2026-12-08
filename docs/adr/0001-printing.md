@@ -98,7 +98,7 @@ Pass / Fail / n.a., with a photo for every printed result.
 
 - **Silent failure on Windows.** `window.print()` reports nothing: the page cannot tell whether the ticket printed, so the "No se pudo imprimir" toast can only fire on WebUSB. The kiosk path needs another signal (the owner sees no ticket and taps "Reintentar").
 - **Kiosk flag ignored** if the browser is already running for that profile, or if someone opens the app from a normal shortcut. Then the print dialog appears. The dedicated profile and a single desktop shortcut are the mitigation.
-- **Wrong printer.** Kiosk printing goes to the printer Chrome's print preview starts on: the most recently used one of the profile, not the Windows default. Printing a test from a different printer in the *Elegir impresora* shortcut changes it. To verify on the real PC (W7).
+- **Wrong printer.** Chrome's print preview starts on the most recently used printer of the profile, and kiosk printing goes there. Expected (to verify on the real PC, W7): the silent print goes to the printer chosen in the *Elegir impresora* shortcut, not the Windows default, and choosing another printer there changes it.
 - **Code page mismatch.** Clone firmware may not follow the POS-5890 table. Then #12 uses a custom `codepageMapping` or the raster fallback, which is slower to send and prints more slowly.
 - **Pairing lost on Android** if the printer reports no serial number, or after a Chrome data wipe. Re-pairing must stay one tap from the printer setup page (#12).
 - **Origin change.** Moving from `*.workers.dev` to `espadas.lat` drops the WebUSB pairing and needs new shortcut URLs (kiosk and *Elegir impresora*) and the printer chosen again.
