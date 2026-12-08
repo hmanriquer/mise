@@ -115,14 +115,15 @@ Cada dispositivo guarda su propia impresora. La configuras en **Ajustes → Impr
 
 ![Ajustes, Impresora en la PC](guia/03-impresora-pc.png)
 
+**(Por actualizar:** la captura todavía muestra la versión anterior de Ajustes → Impresora.)
+
 1. Conecta la POS58C3 por USB e instala el **controlador del fabricante**. **(Por verificar en el equipo real:** el nombre exacto del instalador.)
-2. En Windows, abre **Configuración → Bluetooth y dispositivos → Impresoras y escáneres**. Apaga «Permitir que Windows administre mi impresora predeterminada» y marca la **POS58** como **predeterminada**.
-3. La primera vez, configura el papel desde el mismo perfil de Mise:
-   1. Copia el acceso directo de Mise y, en la copia, borra `--kiosk-printing` del destino (clic derecho → Propiedades → Destino).
-   2. Abre la copia y ve a **Ajustes → Impresora → «Imprimir prueba»**. Esta vez sí sale el diálogo de impresión.
-   3. Elige la POS58, márgenes **Ninguno**, escala **100**, y apaga **Encabezados y pies de página**. Imprime.
-   4. Cierra esa ventana y borra la copia del acceso directo.
-4. Abre Mise con el acceso directo normal y toca «Imprimir prueba». Debe imprimir sin diálogo y el chip debe decir «Impresora lista».
+2. Abre **Ajustes → Impresora** y copia los dos accesos directos con el botón «Copiar»: el de **impresión directa** y el de **«Elegir impresora»**. Si ya creaste el de impresión directa en la sección 2, solo falta el de «Elegir impresora»: créalo igual y nómbralo `Mise - Elegir impresora`.
+3. Para elegir o cambiar la impresora, cierra Mise y ábrelo con el acceso directo **«Elegir impresora»**. Ese abre el diálogo de impresión.
+   1. Toca **«Imprimir prueba»**.
+   2. En el diálogo elige tu impresora, márgenes **Ninguno**, escala **100**, y apaga **Encabezados y pies de página**. Imprime.
+   3. Cierra esa ventana y vuelve a abrir Mise con el acceso directo de impresión directa.
+4. En el acceso directo de impresión directa, toca «Imprimir prueba». Debe imprimir sin diálogo y el chip debe decir «Impresora lista». Ya no hace falta que la POS58 sea la predeterminada de Windows: Mise usa la que elegiste en el paso 3. **(Por verificar en el equipo real:** que la impresión directa salga por la impresora elegida y no por la predeterminada de Windows.)
 
 En «Cómo imprime» debe decir «Impresión directa del navegador (Windows)». Cámbialo solo si la prueba no imprime.
 
