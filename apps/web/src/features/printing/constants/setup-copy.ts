@@ -33,7 +33,7 @@ export const PRINTER_SETUP_COPY = {
       [PRINTER_PHASE.needsReconnect]:
         "El último ticket no salió. Revisa la impresora y prueba otra vez.",
       [PRINTER_PHASE.printDialogShown]:
-        "Se abrió el diálogo de impresión. Abre Mise con el acceso directo de abajo.",
+        "Se abrió el diálogo de impresión. Abre Mise con el acceso directo de impresión directa.",
     } satisfies Record<PrinterPhase, string>,
   },
   usb: {

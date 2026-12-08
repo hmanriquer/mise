@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { render, screen } from "@testing-library/react"
+import { act, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { Toaster } from "@workspace/ui/components/sonner"
 import { toast } from "sonner"
@@ -10,6 +10,7 @@ import {
   createDeviceStatusStores,
   DeviceStatusProvider,
   PRINTER_PHASE,
+  printerShowedDialog,
 } from "@/features/shared"
 import { createFakeNetwork } from "@/test/fakes"
 import { SAMPLE_TICKET_ORDER } from "../constants/sample-ticket"
@@ -76,6 +77,18 @@ describe("Ajustes → Impresora", () => {
 
     expect(await screen.findByText(COPY.testPrinted)).toBeInTheDocument()
     expect(printer.printedJobs()[0]).toContain(SAMPLE_TICKET_ORDER.folio)
+  })
+
+  it("points to the silent-printing shortcut after the print dialog showed", async () => {
+    const { stores } = setup({ defaultAdapter: PRINTER_ADAPTER.kioskBrowserPrint })
+
+    await screen.findByText(COPY.kiosk.title)
+    act(() => stores.printer.getState().statusChanged(printerShowedDialog()))
+
+    const hint = await screen.findByText(COPY.kiosk.hint[PRINTER_PHASE.printDialogShown])
+    expect(hint).toBeVisible()
+    // Two shortcuts sit below, so "el acceso directo de abajo" would not say which one.
+    expect(hint.textContent).toContain(COPY.shortcuts.kiosk_printing.label.toLowerCase())
   })
 
   it("copies the silent-printing shortcut for this origin", async () => {
