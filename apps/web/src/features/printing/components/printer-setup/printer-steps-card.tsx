@@ -3,23 +3,34 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { Button } from "@workspace/ui/components/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@workspace/ui/components/card"
 import { PRINTER_SETUP_COPY } from "../../constants/setup-copy"
-import { PRINTER_ADAPTER, type PrinterAdapter } from "../../types/printer-config"
+import type { PrinterAdapter } from "../../types/printer-config"
+import type { SetupShortcut } from "../../types/setup-shortcut"
 
 const COPY = PRINTER_SETUP_COPY
-// The Windows step that says "open Mise with the shortcut" shows the shortcut under it.
-const SHORTCUT_STEP_INDEX = 1
+
+// The copy keeps literal per-platform item types; the card reads them through one shape.
+interface SetupStep {
+  text: string
+  shortcut?: SetupShortcut
+}
 
 interface ShortcutRowProps {
-  shortcut: string
+  kind: SetupShortcut
+  target: string
   onCopy: () => void
 }
 
-function ShortcutRow({ shortcut, onCopy }: ShortcutRowProps) {
+function ShortcutRow({ kind, target, onCopy }: ShortcutRowProps) {
   return (
     <div className="mt-2 flex items-center gap-2 rounded-2xl bg-muted py-1 pr-1 pl-4">
-      <span className="sr-only">{COPY.shortcutLabel}</span>
-      <code className="min-w-0 flex-1 truncate font-mono text-xs">{shortcut}</code>
-      <Button variant="outline" className="min-h-11" onClick={onCopy}>
+      <span className="sr-only">{COPY.shortcuts[kind].label}</span>
+      <code className="min-w-0 flex-1 truncate font-mono text-xs">{target}</code>
+      <Button
+        variant="outline"
+        className="min-h-11"
+        aria-label={COPY.shortcuts[kind].copy}
+        onClick={onCopy}
+      >
         <HugeiconsIcon icon={Copy01Icon} strokeWidth={2} data-icon="inline-start" />
         {COPY.copyShortcut}
       </Button>
@@ -29,14 +40,14 @@ function ShortcutRow({ shortcut, onCopy }: ShortcutRowProps) {
 
 interface PrinterStepsCardProps {
   adapter: PrinterAdapter
-  shortcut: string
-  onCopyShortcut: () => void
+  shortcuts: Record<SetupShortcut, string>
+  onCopyShortcut: (shortcut: SetupShortcut) => void
 }
 
 // The platform's setup steps from ADR 0001. No Zadig on Windows (Hamed).
-export function PrinterStepsCard({ adapter, shortcut, onCopyShortcut }: PrinterStepsCardProps) {
+export function PrinterStepsCard({ adapter, shortcuts, onCopyShortcut }: PrinterStepsCardProps) {
   const steps = COPY.steps[adapter]
-  const showsShortcut = adapter === PRINTER_ADAPTER.kioskBrowserPrint
+  const items: readonly SetupStep[] = steps.items
 
   return (
     <Card>
@@ -45,11 +56,15 @@ export function PrinterStepsCard({ adapter, shortcut, onCopyShortcut }: PrinterS
       </CardHeader>
       <CardContent>
         <ol className="flex list-decimal flex-col gap-3 pl-5 text-sm">
-          {steps.items.map((step, index) => (
-            <li key={step}>
-              {step}
-              {showsShortcut && index === SHORTCUT_STEP_INDEX ? (
-                <ShortcutRow shortcut={shortcut} onCopy={onCopyShortcut} />
+          {items.map(({ text, shortcut }) => (
+            <li key={text}>
+              {text}
+              {shortcut ? (
+                <ShortcutRow
+                  kind={shortcut}
+                  target={shortcuts[shortcut]}
+                  onCopy={() => onCopyShortcut(shortcut)}
+                />
               ) : null}
             </li>
           ))}

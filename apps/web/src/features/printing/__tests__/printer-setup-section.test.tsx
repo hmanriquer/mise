@@ -14,7 +14,7 @@ import {
 import { createFakeNetwork } from "@/test/fakes"
 import { SAMPLE_TICKET_ORDER } from "../constants/sample-ticket"
 import { PRINTER_SETUP_COPY } from "../constants/setup-copy"
-import { kioskShortcutTarget } from "../helpers/kiosk-shortcut"
+import { kioskShortcutTarget, printerChoiceShortcutTarget } from "../helpers/kiosk-shortcut"
 import { PrintingProvider } from "../providers/printing-provider"
 import { PrinterSetupSection } from "../sections/printer-setup-section"
 import { PRINTER_ADAPTER, type PrinterAdapter } from "../types/printer-config"
@@ -78,13 +78,38 @@ describe("Ajustes → Impresora", () => {
     expect(printer.printedJobs()[0]).toContain(SAMPLE_TICKET_ORDER.folio)
   })
 
-  it("copies the kiosk shortcut for this origin", async () => {
+  it("copies the silent-printing shortcut for this origin", async () => {
     const { copyText, user } = setup({ defaultAdapter: PRINTER_ADAPTER.kioskBrowserPrint })
 
-    await user.click(await screen.findByRole("button", { name: COPY.copyShortcut }))
+    await user.click(
+      await screen.findByRole("button", { name: COPY.shortcuts.kiosk_printing.copy }),
+    )
 
     expect(copyText).toHaveBeenCalledWith(kioskShortcutTarget(APP_ORIGIN))
     expect(await screen.findByText(COPY.shortcutCopied)).toBeInTheDocument()
+  })
+
+  it("copies the Elegir impresora shortcut for this origin", async () => {
+    const { copyText, user } = setup({ defaultAdapter: PRINTER_ADAPTER.kioskBrowserPrint })
+
+    await user.click(
+      await screen.findByRole("button", { name: COPY.shortcuts.printer_choice.copy }),
+    )
+
+    expect(copyText).toHaveBeenCalledWith(printerChoiceShortcutTarget(APP_ORIGIN))
+    expect(await screen.findByText(COPY.shortcutCopied)).toBeInTheDocument()
+  })
+
+  it("shows both shortcuts as text when the clipboard fails", async () => {
+    const { copyText, user } = setup({ defaultAdapter: PRINTER_ADAPTER.kioskBrowserPrint })
+    copyText.mockRejectedValue(new Error("clipboard denied"))
+
+    await user.click(
+      await screen.findByRole("button", { name: COPY.shortcuts.kiosk_printing.copy }),
+    )
+
+    expect(screen.getByText(kioskShortcutTarget(APP_ORIGIN))).toBeInTheDocument()
+    expect(screen.getByText(printerChoiceShortcutTarget(APP_ORIGIN))).toBeInTheDocument()
   })
 
   it("asks an unpaired Android tablet to connect before the test print", async () => {
@@ -92,6 +117,7 @@ describe("Ajustes → Impresora", () => {
 
     expect(await screen.findByRole("button", { name: COPY.connect })).toBeEnabled()
     expect(screen.getByRole("button", { name: COPY.test })).toBeDisabled()
+    expect(screen.queryByRole("button", { name: COPY.shortcuts.printer_choice.copy })).toBeNull()
     expect(screen.getByText(COPY.usb.hint[PRINTER_PHASE.unavailable])).toBeInTheDocument()
     expect(screen.getByTitle(COPY.preview.frameTitle.kitchen)).toBeInTheDocument()
   })
