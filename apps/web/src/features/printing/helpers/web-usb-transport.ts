@@ -62,9 +62,22 @@ export function createWebUsbTransport({ usb, encode }: WebUsbDependencies): Prin
     }
   })
 
+  // Chrome keeps every printer this origin was ever granted, and a reload takes the first
+  // one getDevices() lists. Revoking the others makes the owner's latest pick the one that
+  // comes back. A failed revoke must not undo the pick, so its errors are dropped.
+  // `async` turns a missing forget() (Chrome before 101) into a rejection allSettled drops.
+  async function forgetAllBut(chosen: USBDevice) {
+    const granted = await usb.getDevices().catch((): USBDevice[] => [])
+    const others = granted.filter((device) => device !== chosen)
+    await Promise.allSettled(others.map(async (other) => other.forget()))
+  }
+
+  // Also «Cambiar impresora»: the chooser picks the printer this device uses from now on.
   async function connect() {
     try {
-      adopt(await usb.requestDevice(USB_REQUEST_ALL_DEVICES))
+      const chosen = await usb.requestDevice(USB_REQUEST_ALL_DEVICES)
+      adopt(chosen)
+      await forgetAllBut(chosen)
     } catch (error) {
       if (!isChooserCancelled(error)) {
         lose()

@@ -3,6 +3,12 @@ import { PRINTER_ADAPTER, type PrinterAdapter } from "../types/printer-config"
 import { SETUP_SHORTCUT, type SetupShortcut, type SetupStep } from "../types/setup-shortcut"
 import { TICKET_KIND, type TicketKind } from "../types/ticket-document"
 
+// A page cannot list Windows printers for print(), so the hint names the shortcut that shows
+// Chrome's dialog, where the printer is chosen (ADR 0001).
+const KIOSK_SILENT_HINT =
+  "Imprime sin diálogo cuando abres Mise con el acceso directo de impresión directa. El navegador no deja elegir la impresora desde aquí: para cambiarla, cierra Mise, ábrelo con el acceso directo «Elegir impresora» y toca «Imprimir prueba»."
+const USB_PAIRED_HINT = "Lista. Para usar otra impresora, conéctala y toca «Cambiar impresora»."
+
 // Ajustes → Impresora (#12) and the 58 mm preview Ajustes shares with Negocio y tickets (#19).
 export const PRINTER_SETUP_COPY = {
   title: "Impresora de este dispositivo",
@@ -26,14 +32,12 @@ export const PRINTER_SETUP_COPY = {
   kiosk: {
     title: "Impresión directa · la impresora que elegiste en Chrome",
     hint: {
-      [PRINTER_PHASE.ready]:
-        "Imprime sin diálogo cuando abres Mise con el acceso directo de impresión directa. Para cambiar de impresora, sigue los pasos de abajo.",
-      [PRINTER_PHASE.unavailable]:
-        "Imprime sin diálogo cuando abres Mise con el acceso directo de impresión directa. Para cambiar de impresora, sigue los pasos de abajo.",
+      [PRINTER_PHASE.ready]: KIOSK_SILENT_HINT,
+      [PRINTER_PHASE.unavailable]: KIOSK_SILENT_HINT,
       [PRINTER_PHASE.needsReconnect]:
         "El último ticket no salió. Revisa la impresora y prueba otra vez.",
       [PRINTER_PHASE.printDialogShown]:
-        "Se abrió el diálogo de impresión. Abre Mise con el acceso directo de impresión directa.",
+        "Se abrió el diálogo de impresión: elige ahí la impresora. Después cierra Mise y ábrelo con el acceso directo de impresión directa.",
     } satisfies Record<PrinterPhase, string>,
   },
   usb: {
@@ -44,11 +48,11 @@ export const PRINTER_SETUP_COPY = {
       [PRINTER_PHASE.printDialogShown]: "POS58 vinculada por USB",
     } satisfies Record<PrinterPhase, string>,
     hint: {
-      [PRINTER_PHASE.ready]: "Lista. Si cambias de impresora, vuelve a conectarla.",
+      [PRINTER_PHASE.ready]: USB_PAIRED_HINT,
       [PRINTER_PHASE.unavailable]:
         "Toca y elige la POS58 en la lista que abre Chrome. Solo se hace una vez.",
       [PRINTER_PHASE.needsReconnect]: "Revisa el cable y toca «Reconectar».",
-      [PRINTER_PHASE.printDialogShown]: "Lista. Si cambias de impresora, vuelve a conectarla.",
+      [PRINTER_PHASE.printDialogShown]: USB_PAIRED_HINT,
     } satisfies Record<PrinterPhase, string>,
     unsupportedTitle: "Este navegador no tiene USB directo",
     unsupported:
@@ -56,6 +60,7 @@ export const PRINTER_SETUP_COPY = {
   },
   connect: "Conectar impresora",
   reconnect: "Reconectar",
+  change: "Cambiar impresora",
   test: "Imprimir prueba",
   testPrinted: "Se mandó el ticket de prueba",
   steps: {
@@ -84,7 +89,7 @@ export const PRINTER_SETUP_COPY = {
         },
         { text: "Abre Mise en Chrome (la app instalada desde Chrome también sirve)." },
         {
-          text: "Toca «Conectar impresora» y elige la POS58. Mise la recuerda: si desconectas el cable, se vuelve a enlazar sola o te pide «Reconectar».",
+          text: "Toca «Conectar impresora» y elige la POS58. Mise la recuerda: si desconectas el cable, se vuelve a enlazar sola o te pide «Reconectar». Para usar otra impresora, conéctala y toca «Cambiar impresora».",
         },
       ],
     },

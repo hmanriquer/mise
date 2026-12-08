@@ -24,6 +24,13 @@ interface UsbConnectionProps {
   onPrintTest: () => void
 }
 
+function connectButtonLabel(phase: PrinterPhase, paired: boolean): string {
+  if (phase === PRINTER_PHASE.needsReconnect) {
+    return COPY.reconnect
+  }
+  return paired ? COPY.change : COPY.connect
+}
+
 // Android: pairing needs a tap (Chrome's chooser). Until a printer is paired the test cannot
 // print, so connecting is the one solid action; once paired, the test print is.
 export function UsbConnection({
@@ -35,7 +42,7 @@ export function UsbConnection({
   onPrintTest,
 }: UsbConnectionProps) {
   const paired = phase === PRINTER_PHASE.ready || phase === PRINTER_PHASE.printDialogShown
-  const connectLabel = phase === PRINTER_PHASE.needsReconnect ? COPY.reconnect : COPY.connect
+  const connectLabel = connectButtonLabel(phase, paired)
 
   return (
     <Item variant="outline">

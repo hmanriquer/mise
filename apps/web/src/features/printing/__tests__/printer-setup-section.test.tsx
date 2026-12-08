@@ -10,6 +10,7 @@ import {
   createDeviceStatusStores,
   DeviceStatusProvider,
   PRINTER_PHASE,
+  printerBecameReady,
   printerShowedDialog,
 } from "@/features/shared"
 import { createFakeNetwork } from "@/test/fakes"
@@ -91,6 +92,19 @@ describe("Ajustes → Impresora", () => {
     expect(hint.textContent).toContain(COPY.shortcuts.kiosk_printing.label.toLowerCase())
   })
 
+  it("tells how to change the printer while Windows prints without a dialog", async () => {
+    const { stores } = setup({ defaultAdapter: PRINTER_ADAPTER.kioskBrowserPrint })
+
+    await screen.findByText(COPY.kiosk.title)
+    act(() => stores.printer.getState().statusChanged(printerBecameReady()))
+
+    // A page cannot list Windows printers, so the hint names the shortcut that shows the dialog.
+    const hint = await screen.findByText(COPY.kiosk.hint[PRINTER_PHASE.ready])
+    expect(hint.textContent?.toLowerCase()).toContain(
+      COPY.shortcuts.printer_choice.label.toLowerCase(),
+    )
+  })
+
   it("copies the silent-printing shortcut for this origin", async () => {
     const { copyText, user } = setup({ defaultAdapter: PRINTER_ADAPTER.kioskBrowserPrint })
 
@@ -133,6 +147,17 @@ describe("Ajustes → Impresora", () => {
     expect(screen.queryByRole("button", { name: COPY.shortcuts.printer_choice.copy })).toBeNull()
     expect(screen.getByText(COPY.usb.hint[PRINTER_PHASE.unavailable])).toBeInTheDocument()
     expect(screen.getByTitle(COPY.preview.frameTitle.kitchen)).toBeInTheDocument()
+  })
+
+  it("offers «Cambiar impresora» once the tablet has a printer", async () => {
+    const { stores } = setup({ defaultAdapter: PRINTER_ADAPTER.webUsb })
+
+    await screen.findByRole("button", { name: COPY.connect })
+    act(() => stores.printer.getState().statusChanged(printerBecameReady()))
+
+    expect(await screen.findByRole("button", { name: COPY.change })).toBeEnabled()
+    expect(screen.getByRole("button", { name: COPY.test })).toBeEnabled()
+    expect(screen.queryByRole("button", { name: COPY.connect })).toBeNull()
   })
 
   it("explains, without crashing, a browser that has no WebUSB", async () => {
