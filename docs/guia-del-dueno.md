@@ -119,7 +119,7 @@ Cada dispositivo guarda su propia impresora. La configuras en **Ajustes → Impr
 
 1. Conecta la POS58C3 por USB e instala el **controlador del fabricante**. **(Por verificar en el equipo real:** el nombre exacto del instalador.)
 2. Abre **Ajustes → Impresora** y copia los dos accesos directos con el botón «Copiar»: el de **impresión directa** y el de **«Elegir impresora»**. Si ya creaste el de impresión directa en la sección 2, solo falta el de «Elegir impresora»: créalo igual y nómbralo `Mise - Elegir impresora`.
-3. Para elegir o cambiar la impresora, cierra Mise y ábrelo con el acceso directo **«Elegir impresora»**. Ese abre el diálogo de impresión.
+3. Para elegir o cambiar la impresora, cierra Mise y ábrelo con el acceso directo **«Elegir impresora»**. Ese abre el diálogo de impresión. En esa ventana es normal que Mise avise «Se abrió el diálogo de impresión» (el chip dice «Con diálogo»): es un aviso esperado, no un error.
    1. Toca **«Imprimir prueba»**.
    2. En el diálogo elige tu impresora, márgenes **Ninguno**, escala **100**, y apaga **Encabezados y pies de página**. Imprime.
    3. Cierra esa ventana y vuelve a abrir Mise con el acceso directo de impresión directa.
@@ -274,7 +274,7 @@ Mise **nunca pierde una venta por un problema de impresión**: la venta se guard
 | --- | --- |
 | «No se pudo imprimir» con el botón «Reintentar» | La venta ya quedó guardada. Revisa papel, cable y que la impresora esté encendida, y toca «Reintentar». Si no, reimprime desde Pedidos. |
 | En la PC no sale el ticket y no aparece ningún aviso | En la PC, Mise no puede saber si el ticket salió. Revisa la impresora y reimprime desde Pedidos. |
-| Se abre el diálogo de impresión en la PC o el chip dice «Impresión con diálogo» | Mise no se abrió con el acceso directo. Cierra todas las ventanas de Mise y ábrelo con el acceso directo. |
+| Se abre el diálogo de impresión en la PC o el chip dice «Impresión con diálogo» | Mise no se abrió con el acceso directo de impresión directa (no el de «Elegir impresora»). Cierra todas las ventanas de Mise y ábrelo con el acceso directo de impresión directa. |
 | «Reconectar impresora» (tablet) | Revisa el cable OTG y toca «Reconectar» en Ajustes → Impresora. |
 | «Inicia sesión para sincronizar» | Tu sesión venció. Puedes seguir vendiendo. Toca «Entrar» cuando tengas internet; las ventas se envían al volver a entrar. |
 | «Hay una nueva versión» con el botón «Actualizar» | Hay una versión nueva de Mise. Toca «Actualizar» cuando no estés cobrando. Mise nunca se recarga solo. |
