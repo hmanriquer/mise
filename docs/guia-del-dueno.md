@@ -136,7 +136,7 @@ En «Cómo imprime» debe decir «Impresión directa del navegador (Windows)». 
 3. Toca «Conectar impresora» y elige la POS58 en la lista que abre Chrome. Solo se hace una vez.
 4. Toca «Imprimir prueba».
 
-En «Cómo imprime» debe decir «USB directo · WebUSB (Android)». Si desconectas el cable, Mise vuelve a enlazar la impresora sola o te pide «Reconectar».
+En «Cómo imprime» debe decir «USB directo · WebUSB (Android)». Si desconectas el cable, Mise vuelve a enlazar la impresora sola o te pide «Reconectar». Para usar otra impresora, conéctala y toca «Cambiar impresora» (aparece en lugar de «Conectar impresora» cuando ya hay una vinculada): Mise olvida la anterior.
 
 ### Qué imprime cada venta
 

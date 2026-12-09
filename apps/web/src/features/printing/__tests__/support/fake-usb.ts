@@ -27,6 +27,8 @@ export function createFakeUsbPrinter() {
     claimInterface: vi.fn(async () => {
       usbInterface.claimed = true
     }),
+    // createFakeUsb gives it the behaviour once the device is granted.
+    forget: vi.fn(async () => undefined),
     transferOut: vi.fn(async (_endpoint: number, data: Uint8Array) => {
       if (jobs.length >= state.jobsUntilUnplugged) {
         throw new DOMException("The device was disconnected.", "NetworkError")
@@ -61,11 +63,20 @@ export function createFakeUsb() {
       listener({ device } as USBConnectionEvent)
     }
   }
+  const revoke = (device: USBDevice) => {
+    granted = granted.filter((candidate) => candidate !== device)
+  }
+  // Like Chrome, a grant adds to the devices this origin keeps until forget() revokes it.
+  const grant = (device: USBDevice) => {
+    vi.mocked(device.forget).mockImplementation(async () => revoke(device))
+    revoke(device)
+    granted = [...granted, device]
+  }
   const usb = {
     getDevices: vi.fn(async () => granted),
     requestDevice: vi.fn(async () => {
       const picked = chooserPick()
-      granted = [picked]
+      grant(picked)
       return picked
     }),
     addEventListener: (type: ConnectionEventType, listener: ConnectionListener) => {
@@ -80,15 +91,14 @@ export function createFakeUsb() {
       chooserPick = () => device
     },
     // Paired on an earlier visit: getDevices() returns it without the chooser.
-    grantEarlier: (device: USBDevice) => {
-      granted = [device]
-    },
+    grantEarlier: grant,
     plugIn: (device: USBDevice) => {
-      granted = [device]
+      grant(device)
       emit("connect", device)
     },
+    // getDevices() lists only plugged-in devices; the grant comes back on replug.
     unplug: (device: USBDevice) => {
-      granted = []
+      revoke(device)
       emit("disconnect", device)
     },
   }
