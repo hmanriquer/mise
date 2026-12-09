@@ -1,4 +1,4 @@
-import { Calculator01Icon, PlusSignIcon } from "@hugeicons/core-free-icons"
+import { Calculator01Icon, FolderAddIcon, PlusSignIcon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { Button } from "@workspace/ui/components/button"
 import { CATALOG_ADMIN_COPY } from "../constants/copy"
@@ -7,12 +7,14 @@ interface CatalogHeaderProps {
   // Offline, or before the catalog loads, nothing can be edited.
   actionsDisabled: boolean
   onSuggestCosts: () => void
+  onNewCategory: () => void
   onNewProduct: () => void
 }
 
 export function CatalogHeader({
   actionsDisabled,
   onSuggestCosts,
+  onNewCategory,
   onNewProduct,
 }: CatalogHeaderProps) {
   return (
@@ -30,6 +32,15 @@ export function CatalogHeader({
         >
           <HugeiconsIcon icon={Calculator01Icon} strokeWidth={2} data-icon="inline-start" />
           {CATALOG_ADMIN_COPY.suggestCosts}
+        </Button>
+        <Button
+          variant="outline"
+          className="min-h-11"
+          disabled={actionsDisabled}
+          onClick={onNewCategory}
+        >
+          <HugeiconsIcon icon={FolderAddIcon} strokeWidth={2} data-icon="inline-start" />
+          {CATALOG_ADMIN_COPY.newCategory}
         </Button>
         <Button className="min-h-11" disabled={actionsDisabled} onClick={onNewProduct}>
           <HugeiconsIcon icon={PlusSignIcon} strokeWidth={2} data-icon="inline-start" />

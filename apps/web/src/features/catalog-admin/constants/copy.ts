@@ -9,6 +9,7 @@ export const CATALOG_ADMIN_COPY = {
   subtitle: "Solo con conexión. Cada dispositivo toma los cambios en su siguiente actualización.",
   suggestCosts: "Sugerir costos",
   newProduct: "Nuevo producto",
+  newCategory: "Nueva categoría",
   placeholderAlert: {
     title: "Precios de DiDi Food pendientes",
     body: (count: number) =>
@@ -103,6 +104,15 @@ export const CATALOG_ADMIN_COPY = {
     didiHint: "Si lo dejas vacío, queda igual a Mostrador como precio de ejemplo.",
     create: "Crear producto",
     created: (name: string) => `Se creó ${name}.`,
+  },
+  newCategoryForm: {
+    title: "Nueva categoría",
+    description: "Aparece al final de las categorías. En Vender se muestra cuando tenga productos.",
+    name: "Nombre",
+    nameRequired: "Escribe el nombre de la categoría.",
+    nameTaken: "Ya existe una categoría con ese nombre.",
+    create: "Crear categoría",
+    created: (name: string) => `Se creó ${name}. Agrégale productos con Nuevo producto.`,
   },
   suggest: {
     title: "Sugerir costos",
