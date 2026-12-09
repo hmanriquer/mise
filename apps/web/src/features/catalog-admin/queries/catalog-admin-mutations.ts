@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query"
 import type {
   CatalogEditorProduct,
   CatalogOptionGroup,
+  CreateCategoryRequest,
   CreateProductRequest,
 } from "@workspace/contracts"
 import { addOptionValue, saveProduct } from "../helpers/save-catalog-edits"
@@ -52,6 +53,15 @@ export function useCreateProduct() {
   return useMutation({
     mutationFn: async (request: CreateProductRequest) =>
       (await gateway.createProduct(request)).outcome,
+    onSettled: useRefreshCatalog(),
+  })
+}
+
+export function useCreateCategory() {
+  const gateway = useCatalogAdminGateway()
+  return useMutation({
+    mutationFn: async (request: CreateCategoryRequest) =>
+      (await gateway.createCategory(request)).outcome,
     onSettled: useRefreshCatalog(),
   })
 }

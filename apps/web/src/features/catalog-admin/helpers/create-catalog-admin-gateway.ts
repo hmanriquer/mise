@@ -4,8 +4,10 @@ import {
   type BulkVariantEditRequest,
   bulkVariantEditResponseSchema,
   CATALOG_EDITOR_PATH,
+  CATEGORIES_PATH,
   COST_SUGGESTIONS_ACCEPT_PATH,
   COST_SUGGESTIONS_PATH,
+  type CreateCategoryRequest,
   type CreateOptionRequest,
   type CreateProductRequest,
   catalogEditorResponseSchema,
@@ -40,6 +42,14 @@ export function createCatalogAdminGateway(api: KyInstance) {
       const body = await api.get(COST_SUGGESTIONS_PATH, { signal }).json()
       return costSuggestionsResponseSchema.parse(body)
     },
+
+    createCategory: (body: CreateCategoryRequest) =>
+      sendCatalogEdit(api, {
+        method: EDIT_METHOD.post,
+        path: CATEGORIES_PATH,
+        body,
+        response: catalogWriteResponseSchema,
+      }),
 
     createProduct: (body: CreateProductRequest) =>
       sendCatalogEdit(api, {

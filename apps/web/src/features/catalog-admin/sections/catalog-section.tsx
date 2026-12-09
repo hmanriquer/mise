@@ -6,6 +6,7 @@ import { CatalogLoadFailedAlert, OnlineOnlyState } from "../components/catalog-u
 import { useCatalogEditor } from "../queries/catalog-admin-queries"
 import { CatalogProductsSection } from "./catalog-products-section"
 import { CostSuggestionsSection } from "./cost-suggestions-section"
+import { NewCategorySection } from "./new-category-section"
 import { NewProductSection } from "./new-product-section"
 import { ProductEditorSection } from "./product-editor-section"
 
@@ -13,6 +14,7 @@ const OVERLAY = {
   none: "none",
   suggestions: "suggestions",
   newProduct: "new_product",
+  newCategory: "new_category",
 } as const
 
 type Overlay = (typeof OVERLAY)[keyof typeof OVERLAY]
@@ -31,6 +33,7 @@ export function CatalogSection() {
       <CatalogHeader
         actionsDisabled={data === undefined}
         onSuggestCosts={() => setOverlay(OVERLAY.suggestions)}
+        onNewCategory={() => setOverlay(OVERLAY.newCategory)}
         onNewProduct={() => setOverlay(OVERLAY.newProduct)}
       />
       {offline ? <OnlineOnlyState /> : null}
@@ -49,6 +52,11 @@ export function CatalogSection() {
           <NewProductSection
             open={overlay === OVERLAY.newProduct}
             editor={data}
+            onClose={() => setOverlay(OVERLAY.none)}
+          />
+          <NewCategorySection
+            open={overlay === OVERLAY.newCategory}
+            categories={data.categories}
             onClose={() => setOverlay(OVERLAY.none)}
           />
         </>
